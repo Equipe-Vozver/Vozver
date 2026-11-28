@@ -38,17 +38,25 @@ document.getElementById('botao-comecar').addEventListener('click', () => {
 // ---------- 3. Prepare seu vozver (só na primeira vez) ----------
 registrarTela('prepare', {
     aoAbrir() {
-        falar('Prepare seu vozver. Primeiro botão: personalize sua experiência. Segundo botão: começar agora.');
+        falar('Prepare seu vozver. Primeiro botão: personalize sua experiência. Segundo botão: começar agora. ' +
+              'Ao tocar em um deles, você concorda com a Política de Privacidade.');
     },
 });
 
-document.getElementById('botao-personalizar').addEventListener('click', () => {
+// LGPD: tocar em um dos botões é o aceite da Política de Privacidade.
+// Guardamos só a DATA do aceite, no próprio celular (prova do consentimento). Nenhum dado pessoal.
+function aceitarPolitica() {
     mudarConfig('jaConfigurou', true);   // da próxima vez esta tela não aparece
+    mudarConfig('aceitouPoliticaEm', new Date().toLocaleDateString('pt-BR'));   // ex.: "29/11/2026"
+}
+
+document.getElementById('botao-personalizar').addEventListener('click', () => {
+    aceitarPolitica();
     trocarPara('menu');                  // o menu fica "embaixo", para o VOLTAR dos ajustes voltar a ele
     irPara('ajustes');
 });
 
 document.getElementById('botao-comecar-agora').addEventListener('click', () => {
-    mudarConfig('jaConfigurou', true);
+    aceitarPolitica();
     trocarPara('menu');
 });
