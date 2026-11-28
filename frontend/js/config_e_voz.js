@@ -16,6 +16,7 @@ const configPadrao = {
     nivelFonte: 1,          // posição da barra de Fonte (0 a 4)
     nivelVoz: 2,            // posição da barra de Voz (0 a 4)
     jaConfigurou: false,    // false = mostra a tela "Prepare seu vozver"
+    aceitouPoliticaEm: null, // LGPD: data em que aceitou a Política (null = ainda não aceitou)
 };
 
 // Nome usado para guardar as escolhas no navegador
@@ -88,7 +89,7 @@ function falar(texto, nivelVoz = config.nivelVoz) {
     // As vozes "Google" do Chrome no computador precisam de internet e ficariam mudas no Demoday.
     const vozesEmPortugues = speechSynthesis.getVoices().filter((voz) => voz.lang === 'pt-BR');
     const vozBrasileira = vozesEmPortugues.find((voz) => voz.localService) || vozesEmPortugues[0];
-      if (vozBrasileira) {
+    if (vozBrasileira) {
         fala.voice = vozBrasileira;
     }
 

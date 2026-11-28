@@ -113,6 +113,8 @@ button {
 .conteudo {
     flex: 1;
     overflow-y: auto;
+    scrollbar-width: thin;                               /* barra de rolagem fina */
+    scrollbar-color: var(--borda-cartao) transparent;    /* na cor do tema, sem o fundo branco */
     width: 100%;
     max-width: 400px;
     margin: 0 auto;

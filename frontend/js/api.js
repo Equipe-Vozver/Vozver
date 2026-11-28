@@ -15,8 +15,11 @@ async function perguntarAoServidor(endereco, semInternet) {
     try {
         // AbortSignal.timeout: desiste depois de 4 segundos (Wi-Fi ligado, mas sem internet)
         const resposta = await fetch(endereco, { signal: AbortSignal.timeout(4000) });
-        if (resposta.status === 404) {
-            return null;   // 404 = "não encontrado"
+        // 404 em JSON = a nossa API respondeu "não encontrado".
+        // 404 sem JSON = não tem API nesse endereço (ex.: Live Server): usa a cópia guardada.
+        const tipo = resposta.headers.get('content-type') || '';
+        if (resposta.status === 404 && tipo.includes('json')) {
+            return null;
         }
         if (resposta.ok) {
             return await resposta.json();
