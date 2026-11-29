@@ -10,7 +10,7 @@
 //    que usa a cópia dos produtos (dados/produtos_offline.json) quando não tem internet.
 
 // Mudou a lista ou quer forçar uma cópia nova? Troque o número da versão.
-const NOME_DA_CAIXA = 'vozver-v2';
+const NOME_DA_CAIXA = 'vozver-v3';
 
 // TODOS os arquivos do site. Criou um arquivo novo na pasta frontend? Coloque aqui também.
 const ARQUIVOS = [
@@ -34,6 +34,7 @@ const ARQUIVOS = [
     'js/telas/menu.js',
     'js/telas/ajustes.js',
     'js/telas/ler_codigo.js',
+    'js/telas/reconhecer.js',
     'js/telas/comparar.js',
     'js/telas/busca.js',
     'js/telas/resultado.js',
@@ -41,6 +42,11 @@ const ARQUIVOS = [
     'js/app.js',
     'vendor/barcode-detector.js',
     'vendor/zxing_reader.wasm',
+    'vendor/tf.min.js',
+    'vendor/teachablemachine-image.min.js',
+    'modelo/model.json',
+    'modelo/metadata.json',
+    'modelo/weights.bin',
     'fontes/Nunito_700Bold.ttf',
     'fontes/Nunito_800ExtraBold.ttf',
     'fontes/Poppins_500Medium.ttf',

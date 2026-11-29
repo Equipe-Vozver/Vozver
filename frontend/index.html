@@ -75,19 +75,24 @@
             <!-- data-tela: para onde o botão leva. data-explicacao: o que o app fala no 1º toque -->
             <button class="cartao-menu" type="button" data-tela="busca"
                     data-explicacao="Diga o nome do produto e ouça em qual corredor ele fica.">
-                <span class="icone" data-icone="microfone" data-tamanho="90"></span>
+                <span class="icone" data-icone="microfone" data-tamanho="70"></span>
                 <span class="nome-menu">Buscar por voz</span>
+            </button>
+            <button class="cartao-menu" type="button" data-tela="reconhecer"
+                    data-explicacao="Mostre a frente da embalagem e ouça qual produto parece ser.">
+                <span class="icone" data-icone="olho" data-tamanho="70"></span>
+                <span class="nome-menu">Reconhecer produto</span>
             </button>
 
             <button class="cartao-menu" type="button" data-tela="ler_codigo"
                     data-explicacao="Aponte a câmera para o código e ouça o produto e o preço.">
-                <span class="icone" data-icone="camera" data-tamanho="90"></span>
+                <span class="icone" data-icone="camera" data-tamanho="70"></span>
                 <span class="nome-menu">Ler código de barras</span>
             </button>
 
             <button class="cartao-menu" type="button" data-tela="ajustes"
                     data-explicacao="Mude o tema, o tamanho da letra e a velocidade da voz.">
-                <span class="icone" data-icone="engrenagem" data-tamanho="90"></span>
+                <span class="icone" data-icone="engrenagem" data-tamanho="70"></span>
                 <span class="nome-menu">Ajustes</span>
             </button>
         </div>
@@ -195,6 +200,27 @@
                 </form>
             </details>
 
+            <button class="botao-voltar" type="button">VOLTAR</button>
+        </div>
+    </section>
+    <!-- ============ RECONHECER PRODUTO ============ -->
+    <!-- A câmera olha a FRENTE da embalagem e o modelo treinado no Teachable Machine
+         diz com qual produto ela parece. O código de barras confirma (js/telas/reconhecer.js).
+         Usa o mesmo visual da tela Ler código de barras (css/telas/ler_codigo.css). -->
+    <section id="reconhecer" class="tela tela-camera">
+        <h1 class="so-leitor" tabindex="-1">Reconhecer produto</h1>
+
+        <div class="area-camera">
+            <video id="video-reconhecer" class="video-camera" playsinline muted aria-hidden="true"></video>
+            <span class="canto cima-esquerda"></span>
+            <span class="canto cima-direita"></span>
+            <span class="canto baixo-esquerda"></span>
+            <span class="canto baixo-direita"></span>
+        </div>
+
+        <div class="painel">
+            <!-- Cartão do produto reconhecido: preenchido pelo js/telas/reconhecer.js -->
+            <div id="cartao-reconhecido" class="cartao-produto" hidden></div>
             <button class="botao-voltar" type="button">VOLTAR</button>
         </div>
     </section>
@@ -356,6 +382,8 @@
     <!-- ============ SCRIPTS ============
          A ordem importa: primeiro as ferramentas, depois as telas, por último o app.js que liga tudo. -->
     <script src="vendor/barcode-detector.js"></script>
+    <script src="vendor/tf.min.js"></script>
+    <script src="vendor/teachablemachine-image.min.js"></script>
     <script src="js/icones.js"></script>
     <script src="js/config_e_voz.js"></script>
     <script src="js/navegacao.js"></script>
@@ -365,10 +393,12 @@
     <script src="js/telas/menu.js"></script>
     <script src="js/telas/ajustes.js"></script>
     <script src="js/telas/ler_codigo.js"></script>
+    <script src="js/telas/reconhecer.js"></script>
     <script src="js/telas/comparar.js"></script>
     <script src="js/telas/busca.js"></script>
     <script src="js/telas/resultado.js"></script>
     <script src="js/telas/politica.js"></script>
     <script src="js/app.js"></script>
+
 </body>
 </html>

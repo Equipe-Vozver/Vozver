@@ -1,5 +1,5 @@
 /* ===== Menu =====
-   Os 3 botões grandes e a pílula da confirmação em dois toques.
+   Os 4 botões grandes e a pílula da confirmação em dois toques.
     */
 /* ---------- 4. Menu ---------- */
 .logo-menu {
@@ -9,7 +9,7 @@
 }
 
 .cartao-menu {
-    min-height: 165px;
+    min-height: 130px;
     padding: 12px;
     border-radius: 35px;
     border: 2px solid var(--borda-cartao);
