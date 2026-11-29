@@ -46,7 +46,7 @@ async function olharACamera() {
     const notas = await modelo.predict(videoReconhecer);
     const melhor = notas.reduce((a, b) => (b.probability > a.probability ? b : a));
 
-    // Só conta se for produto (começa com número) e tiver 95% de certeza
+    // Só conta se for produto (começa com número) e tiver 98% de certeza
     if (/^\d/.test(melhor.className) && melhor.probability >= 0.98) {
         vezesIguais = melhor.className === ultimoPalpite ? vezesIguais + 1 : 1;
         ultimoPalpite = melhor.className;
@@ -54,7 +54,7 @@ async function olharACamera() {
         vezesIguais = 0;
     }
 
-    // 3 olhadas seguidas com o mesmo produto: aí sim mostra ("7891000412855 Nescau" -> "7891000412855")
+    // 4 olhadas seguidas com o mesmo produto: aí sim mostra ("7891000412855 Nescau" -> "7891000412855")
     if (vezesIguais === 4) {
         mostrarReconhecido(melhor.className.split(' ')[0]);
     } else {
