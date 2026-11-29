@@ -1,6 +1,9 @@
 # vozver (PWA)
 
-App web de acessibilidade para pessoas com deficiência visual fazerem compras no mercado: o celular fala o que está na tela, lê o código de barras dos produtos e diz em qual corredor cada um fica. *Ouça, Encontre, Escolha.*
+App web de acessibilidade para pessoas com **baixa visão** fazerem compras no mercado: o celular fala o que está na tela, lê o código de barras dos produtos e diz em qual corredor cada um fica. *Ouça, Encontre, Escolha.*
+
+- **No ar:** <https://vozver.onrender.com> (cada merge na `main` atualiza o site sozinho)
+- **Funciona sem internet:** depois de aberto uma vez com internet, o app usa a cópia guardada no celular.
 
 Feito com **HTML, CSS e JavaScript** (o site) e **Python + FastAPI** (o servidor e a API).
 Funciona no navegador do celular e pode ser **instalado como app** (PWA).
@@ -35,22 +38,29 @@ PWA VozVer/
 ├── frontend/                 # o site (o que aparece no celular)
 │   ├── index.html            # TODAS as telas; cada <section class="tela"> é uma tela
 │   ├── css/                  # base.css (cores, fontes, temas) + telas/ (um arquivo por tela)
-│   ├── js/                   
-│   │   ├── ajustes.js        # escolhas salvas (tema, fonte, voz) e a função falar()
+│   ├── js/
+│   │   ├── config_e_voz.js   # escolhas salvas (tema, fonte, voz) e a função falar()
 │   │   ├── navegacao.js      # troca de telas e o botão VOLTAR
-│   │   ├── api.js            # conversa com o servidor Python (fetch)
+│   │   ├── api.js            # conversa com o servidor Python (fetch); sem resposta, usa a cópia
+│   │   ├── sem_internet.js   # a mesma busca do Python, em JavaScript, para usar sem internet
 │   │   ├── icones.js         # ícones do Figma em SVG
-│   │   ├── telas/            # o que cada tela faz (menu, ajustes, leitor, busca...)
+│   │   ├── telas/            # o que cada tela faz (menu, ajustes, leitor, busca, resultado...)
 │   │   └── app.js            # liga tudo (carregado por último)
+│   ├── dados/
+│   │   └── produtos_offline.json  # cópia dos produtos para usar sem internet
 │   ├── manifest.json         # nome, ícone e cores para instalar como app
 │   ├── sw.js                 # service worker: guarda os arquivos no celular
 │   ├── img/, fontes/         # imagens e fontes (funcionam sem internet)
 │   └── vendor/               # leitor de código de barras (ZXing) para quem não usa o Chrome do Android
-└── backend/                  # o servidor em Python
-    ├── main.py               # FastAPI: rotas da API + entrega o site
-    ├── produtos_teste.py     # produtos de teste (até o MySQL ter preço e corredor)
-    ├── banco.sql             # banco MySQL (vai substituir os produtos de teste)
-    └── requirements.txt
+├── backend/                  # o servidor em Python
+│   ├── main.py               # FastAPI: rotas da API + entrega o site
+│   ├── banco.py              # produtos vindos do MySQL (quando existe o .env)
+│   ├── produtos_teste.py     # lista de teste (sem o .env) e as regras da busca
+│   ├── corredores.py         # frases de "onde fica" e "como chegar"
+│   ├── gerar_dados_offline.py # gera o frontend/dados/produtos_offline.json a partir do banco
+│   ├── banco.sql             # cria o banco MySQL + os 27 produtos
+│   └── requirements.txt
+└── docs/                     # documentação técnica (veja abaixo)
 ```
 
 ## Telas
@@ -62,16 +72,43 @@ PWA VozVer/
 5. **Ajustes**: tema claro/escuro, **Fonte** e **Voz**
 6. **Ler código de barras**: câmera + cartão do produto (ouvir detalhes, comparar, ler outro)
 7. **Comparar preços**: mesma categoria, do mais barato para o mais caro
-8. **Buscar por voz**: ditado ou texto; fala o corredor e como chegar
-9. **Política de Privacidade**
+8. **Buscar por voz**: ditado ou texto
+9. **Resultado da busca**: fala o corredor e como chegar
+10. **Mapa da loja**: o corredor do produto fica pintado
+11. **Política de Privacidade**: também aceita na tela Prepare (LGPD)
 
 ## API
 
 | Rota | O que faz |
 |---|---|
 | `GET /api/produtos/codigo/{codigo}` | produto pelo código de barras |
-| `GET /api/produtos/busca?texto=arroz` | busca pelo nome (busca por voz) |
+| `GET /api/produtos/busca?texto=arroz&de=0` | busca pelo nome (busca por voz) |
 | `GET /api/produtos/categoria/{categoria}` | produtos da mesma categoria, do mais barato ao mais caro |
+
+Parâmetros, exemplos de resposta, erros e segurança: [docs/API.md](docs/API.md).
+
+## Documentação
+
+| Documento | O que explica |
+|---|---|
+| [docs/BANCO.md](docs/BANCO.md) | o banco: diagrama, cada tabela e campo, regras, a view e de onde vêm os dados |
+| [docs/API.md](docs/API.md) | cada rota da API, respostas, erros, segurança e o modo sem internet |
+| [docs/ESCALA.md](docs/ESCALA.md) | como o vozver cresce: vários mercados, desempenho, segurança e manutenção |
+| [COMO-CONTRIBUIR.md](COMO-CONTRIBUIR.md) | como preparar o computador e rodar o projeto pela primeira vez |
+| [ROTEIRO-DE-MUDANCA.md](ROTEIRO-DE-MUDANCA.md) | o passo a passo de toda mudança, da branch ao Pull Request |
+
+**Privacidade (LGPD):** o vozver não pede nenhum dado pessoal. A Política de Privacidade fica dentro do app (tela "Política de Privacidade" nos Ajustes).
+
+## Colocar no ar (Render)
+
+| Campo | Valor |
+|---|---|
+| Build Command | `pip install -r backend/requirements.txt` |
+| Start Command | `cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Root Directory | (vazio) |
+| Variáveis de ambiente | `PYTHON_VERSION` = `3.11.9` e os dados do banco (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_SENHA`, `DB_NOME`, `DB_SSL_CA`) |
+
+O plano grátis "dorme" sem uso; o UptimeRobot visita o site a cada 5 minutos para mantê-lo acordado.
 
 ## Equipe
 
