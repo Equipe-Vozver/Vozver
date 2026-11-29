@@ -1,6 +1,6 @@
 # Como o vozver cresce: estratégia futura e escala
 
-Hoje o vozver funciona em **um mercado** (a banca do Demoday), com **27 produtos** e **4 corredores**.
+Hoje o vozver funciona em **um mercado fictício** (a banca do Demoday), com **27 produtos** no banco (16 deles na banca) e **4 corredores**.
 Este documento explica o que muda quando ele for usado em **vários mercados**, com **milhares de produtos** e **muitas pessoas ao mesmo tempo**.
 
 > Nada disto está no código ainda. É o plano, para mostrar que o projeto foi pensado para crescer.
