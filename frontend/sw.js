@@ -10,7 +10,7 @@
 //    que usa a cópia dos produtos (dados/produtos_offline.json) quando não tem internet.
 
 // Mudou a lista ou quer forçar uma cópia nova? Troque o número da versão.
-const NOME_DA_CAIXA = 'vozver-v3';
+const NOME_DA_CAIXA = 'vozver-v4';
 
 // TODOS os arquivos do site. Criou um arquivo novo na pasta frontend? Coloque aqui também.
 const ARQUIVOS = [
@@ -27,6 +27,7 @@ const ARQUIVOS = [
     'css/telas/politica.css',
     'js/icones.js',
     'js/config_e_voz.js',
+    'js/idioma.js',
     'js/navegacao.js',
     'js/sem_internet.js',
     'js/api.js',

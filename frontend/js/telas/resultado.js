@@ -14,8 +14,8 @@ let produtoDoCaminho = null;   // o produto que está no cartão do caminho
 // Escreve no cartão o corredor e como chegar até ele
 function mostrarCaminho(produto) {
     produtoDoCaminho = produto;
-    const secao = produto.secao ? ` · ${produto.secao}` : '';   // a seção vem do banco
-    corredorResultado.textContent = `Corredor ${produto.corredor}${secao}`;
+    const secao = produto.secao ? ` · ${t(produto.secao)}` : '';   // a seção vem do banco
+    corredorResultado.textContent = t('Corredor {numero}{secao}', { numero: produto.corredor, secao });
     caminhoResultado.textContent = produto.onde_fica;
 }
 
@@ -24,7 +24,7 @@ function precoPorQuiloEmTexto(produto) {
     if (!produto.preco_por_quilo) {
         return '';
     }
-    return `${precoEmTexto(produto.preco_por_quilo)} o ${produto.medida_comparacao}`;
+    return t('{preco} o {medida}', { preco: precoEmTexto(produto.preco_por_quilo), medida: t(produto.medida_comparacao) });
 }
 
 // Um botão para cada produto encontrado. O primeiro (o mais em conta) já vem destacado.
@@ -37,7 +37,7 @@ function mostrarListaDoResultado() {
         // e o preço embaixo do nome, para nunca sair do quadro, nem com a letra grande
         item.innerHTML = `
             <button class="item-produto${posicao === 0 ? ' escolhido' : ''}" type="button" data-posicao="${posicao}">
-                <span class="item-posicao" aria-hidden="true">${posicao + 1}º</span>
+                <span class="item-posicao" aria-hidden="true">${t('{numero}º', { numero: posicao + 1 })}</span>
                 <span class="item-textos">
                     <span class="item-marca">${escapar(produto.marca)}</span>
                     <span class="item-nome">${escapar(produto.nome)}</span>
@@ -59,23 +59,23 @@ registrarTela('resultado', {
         }
         // Voltou do mapa: a tela continua como estava, só avisa onde a pessoa está
         if (voltando && produtoDoCaminho) {
-            falar(`Resultado. ${produtoDoCaminho.nome}, corredor ${produtoDoCaminho.corredor}.`);
+            falar(t('Resultado. {nome}, corredor {numero}.', { nome: produtoDoCaminho.nome, numero: produtoDoCaminho.corredor }));
             return;
         }
 
         const maisEmConta = resultados[0];   // a lista já vem do mais em conta para o mais caro
-        const quantos = resultados.length === 1 ? 'um produto' : `${resultados.length} produtos`;
+        const quantos = resultados.length === 1 ? t('um produto') : t('{quantos} produtos', { quantos: resultados.length });
         // "do mais em conta para o mais caro" só faz sentido quando tem mais de um
         resumoResultado.textContent = resultados.length === 1
-            ? 'Encontrei um produto.'
-            : `Encontrei ${quantos}, do mais em conta para o mais caro.`;
+            ? t('Encontrei um produto.')
+            : t('Encontrei {quantos}, do mais em conta para o mais caro.', { quantos });
         mostrarCaminho(maisEmConta);
         mostrarListaDoResultado();
 
-        falar(
-            `Encontrei ${quantos}. O mais em conta é ${maisEmConta.nome}, ${maisEmConta.marca}, ${precoFalado(maisEmConta.preco)}. ` +
-            `${maisEmConta.onde_fica} Toque em um produto da lista para ouvir mais.`
-        );
+        falar(t('Encontrei {quantos}. O mais em conta é {nome}, {marca}, {preco}. {ondeFica} Toque em um produto da lista para ouvir mais.', {
+            quantos, nome: maisEmConta.nome, marca: maisEmConta.marca,
+            preco: precoFalado(maisEmConta.preco), ondeFica: maisEmConta.onde_fica,
+        }));
     },
 });
 
@@ -91,12 +91,11 @@ listaResultado.addEventListener('click', (evento) => {
     const produto = resultados[botao.dataset.posicao];
     mostrarCaminho(produto);
     const quilo = produto.preco_por_quilo
-        ? ` Sai ${precoFalado(produto.preco_por_quilo)} o ${produto.medida_comparacao}.`
+        ? ' ' + t('Sai {preco} o {medida}.', { preco: precoFalado(produto.preco_por_quilo), medida: t(produto.medida_comparacao) })
         : '';
-    falar(
-        `${produto.nome}, ${produto.marca}, ${produto.peso}. Preço: ${precoFalado(produto.preco)}.${quilo} ` +
-        produto.onde_fica
-    );
+    falar(t('{nome}, {marca}, {peso}. Preço: {preco}.', {
+        nome: produto.nome, marca: produto.marca, peso: produto.peso, preco: precoFalado(produto.preco),
+    }) + quilo + ' ' + produto.onde_fica);
 });
 
 // Quem não guardou o caminho de primeira pode ouvir de novo
@@ -133,10 +132,11 @@ registrarTela('mapa', {
         });
 
         // A mesma frase é falada e vira a descrição do mapa para o leitor de tela
-        const secao = produto.secao ? `, ${produto.secao},` : '';   // "corredor 2, Matinais, está"
-        const cor = config.tema === 'escuro' ? 'branco' : 'azul';
-        const descricao = `Mapa da loja. O corredor ${produto.corredor}${secao} está pintado de ${cor}, ` +
-            `${posicaoNoMapa[produto.corredor]}.`;
+        const secao = produto.secao ? `, ${t(produto.secao)},` : '';   // "corredor 2, Matinais, está"
+        const cor = t(config.tema === 'escuro' ? 'branco' : 'azul');
+        const descricao = t('Mapa da loja. O corredor {numero}{secao} está pintado de {cor}, {posicao}.', {
+            numero: produto.corredor, secao, cor, posicao: t(posicaoNoMapa[produto.corredor]),
+        });
         document.getElementById('mapa-loja').setAttribute('aria-label', descricao);
         falar(descricao);
     },

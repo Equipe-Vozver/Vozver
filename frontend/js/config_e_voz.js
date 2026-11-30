@@ -1,7 +1,7 @@
 // ===== Configurações do vozver e a voz (config_e_voz.js) =====
 // (Não confundir com js/telas/ajustes.js, que é só a TELA de Ajustes.)
 // Aqui ficam:
-//   - as escolhas da pessoa (tema, tamanho da letra, velocidade da voz), salvas no celular;
+//   - as escolhas da pessoa (tema, tamanho da letra, velocidade da voz, idioma), salvas no celular;
 //   - a função falar(), que lê um texto em voz alta.
 // Todas as telas usam estas funções.
 
@@ -17,6 +17,7 @@ const configPadrao = {
     nivelVoz: 2,            // posição da barra de Voz (0 a 4)
     jaConfigurou: false,    // false = mostra a tela "Prepare seu vozver"
     aceitouPoliticaEm: null, // LGPD: data em que aceitou a Política (null = ainda não aceitou)
+    idioma: 'pt',           // 'pt' (português) ou 'en' (inglês) — veja js/idioma.js
 };
 
 // Nome usado para guardar as escolhas no navegador
@@ -63,6 +64,8 @@ function aplicarAjustes() {
     // Cor da barra de cima do celular (onde ficam a hora e a bateria)
     const corDaBarra = config.tema === 'escuro' ? '#000a30' : '#0e1d3d';
     document.querySelector('meta[name="theme-color"]').content = corDaBarra;
+
+    aplicarIdioma();   // troca os textos da tela para o idioma escolhido (js/idioma.js)
 }
 
 // ---------- Falar em voz alta ----------
@@ -81,16 +84,19 @@ function falar(texto, nivelVoz = config.nivelVoz) {
     speechSynthesis.cancel();   // corta a fala anterior para não embolar
 
     const fala = new SpeechSynthesisUtterance(texto);
-    fala.lang = 'pt-BR';
+    fala.lang = config.idioma === 'en' ? 'en-US' : 'pt-BR';
     fala.rate = velocidadesDaVoz[nivelVoz];
 
-    // Usa uma voz em português, se o aparelho tiver.
+    // Usa uma voz do idioma escolhido, se o aparelho tiver.
     // Prefere a voz que fica DENTRO do aparelho (localService): ela funciona sem internet.
     // As vozes "Google" do Chrome no computador precisam de internet e ficariam mudas no Demoday.
-    const vozesEmPortugues = speechSynthesis.getVoices().filter((voz) => voz.lang === 'pt-BR');
-    const vozBrasileira = vozesEmPortugues.find((voz) => voz.localService) || vozesEmPortugues[0];
-    if (vozBrasileira) {
-        fala.voice = vozBrasileira;
+    // Em inglês, aceita qualquer voz "en" (en-US, en-GB...), com preferência para a en-US.
+    const vozes = speechSynthesis.getVoices().filter((voz) =>
+        config.idioma === 'en' ? voz.lang.startsWith('en') : voz.lang === 'pt-BR');
+    const vozEscolhida = vozes.find((voz) => voz.localService && voz.lang === fala.lang)
+        || vozes.find((voz) => voz.localService) || vozes[0];
+    if (vozEscolhida) {
+        fala.voice = vozEscolhida;
     }
 
     fala.onerror = (evento) => {

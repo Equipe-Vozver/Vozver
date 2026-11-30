@@ -1,38 +1,67 @@
 // ===== Ajustes, Fonte e Voz =====
 
 // ---------- 5. Ajustes ----------
-// Três botões grandes:
+// Quatro botões grandes:
 //   - Claro / Escuro: troca o tema na hora (vale para o app inteiro)
 //   - Fonte: abre a tela do tamanho da letra
 //   - Voz: abre a tela da velocidade da voz
+//   - Idioma: troca o app inteiro entre português e inglês (js/idioma.js)
 const botaoTema = document.getElementById('botao-tema');
 
 // O botão mostra o tema que está ligado agora, igual ao Figma
 function mostrarTema() {
     const escuro = config.tema === 'escuro';
-    document.getElementById('texto-tema').textContent = escuro ? 'Escuro' : 'Claro';
+    document.getElementById('texto-tema').textContent = t(escuro ? 'Escuro' : 'Claro');
     botaoTema.setAttribute(
         'aria-label',
-        escuro ? 'Tema escuro ligado. Toque para trocar para o claro.' : 'Tema claro ligado. Toque para trocar para o escuro.'
+        t(escuro ? 'Tema escuro ligado. Toque para trocar para o claro.' : 'Tema claro ligado. Toque para trocar para o escuro.')
+    );
+}
+
+// O botão de idioma mostra o idioma ligado agora, escrito na própria língua.
+// Assim, quem não entende o idioma atual ainda reconhece o seu: "Português" ou "English".
+const botaoIdioma = document.getElementById('botao-idioma');
+
+function mostrarIdioma() {
+    const ingles = emIngles();
+    document.getElementById('texto-idioma').textContent = ingles ? 'English' : 'Português';
+    botaoIdioma.setAttribute(
+        'aria-label',
+        ingles ? 'Language: English. Tap to switch to Portuguese.' : 'Idioma: português. Toque para trocar para o inglês.'
     );
 }
 
 registrarTela('ajustes', {
     aoAbrir() {
         mostrarTema();
-        falar('Ajustes. Botões: tema, fonte e voz.');
+        mostrarIdioma();
+        falar(t('Ajustes. Botões: tema, fonte, voz e idioma.'));
     },
 });
 
 botaoTema.addEventListener('click', () => {
     if (config.tema === 'escuro') {
         mudarConfig('tema', 'claro');
-        falar('Tema claro ligado.');
+        falar(t('Tema claro ligado.'));
     } else {
         mudarConfig('tema', 'escuro');
-        falar('Tema escuro ligado.');
+        falar(t('Tema escuro ligado.'));
     }
     mostrarTema();
+});
+
+// Troca o idioma. mudarConfig já chama o aplicarAjustes, que troca os textos da tela.
+// A frase sai no idioma NOVO, para a pessoa ouvir como o app vai falar daqui para a frente.
+botaoIdioma.addEventListener('click', () => {
+    if (emIngles()) {
+        mudarConfig('idioma', 'pt');
+        falar('Idioma: português.');
+    } else {
+        mudarConfig('idioma', 'en');
+        falar('Language: English.');
+    }
+    mostrarTema();
+    mostrarIdioma();
 });
 
 // ---------- Barra deslizante (usada na Fonte e na Voz) ----------
@@ -41,7 +70,7 @@ botaoTema.addEventListener('click', () => {
 function atualizarBarra(barra, nomes) {
     const porcento = (barra.value / 4) * 100;
     barra.style.setProperty('--porcento', porcento + '%');
-    barra.setAttribute('aria-valuetext', nomes[barra.value]);
+    barra.setAttribute('aria-valuetext', t(nomes[barra.value]));
 }
 
 // ---------- 6. Fonte ----------
@@ -52,7 +81,8 @@ registrarTela('fonte', {
     aoAbrir() {
         barraFonte.value = config.nivelFonte;
         atualizarBarra(barraFonte, nomesDosTamanhos);
-        falar(`Fonte. Tamanho da letra: ${nomesDosTamanhos[config.nivelFonte]}. Toque ou arraste na barra para mudar.`);
+        falar(t('Fonte. Tamanho da letra: {nome}. Toque ou arraste na barra para mudar.',
+            { nome: t(nomesDosTamanhos[config.nivelFonte]) }));
     },
 });
 
@@ -64,7 +94,7 @@ barraFonte.addEventListener('input', () => {
 
 // "change": quando solta a barra, fala o tamanho escolhido
 barraFonte.addEventListener('change', () => {
-    falar('Letra ' + nomesDosTamanhos[barraFonte.value]);
+    falar(t('Letra {nome}', { nome: t(nomesDosTamanhos[barraFonte.value]) }));
 });
 
 // ---------- 7. Voz ----------
@@ -75,7 +105,8 @@ registrarTela('voz', {
     aoAbrir() {
         barraVoz.value = config.nivelVoz;
         atualizarBarra(barraVoz, nomesDasVelocidades);
-        falar(`Voz. Velocidade: ${nomesDasVelocidades[config.nivelVoz]}. Toque ou arraste na barra para mudar.`);
+        falar(t('Voz. Velocidade: {nome}. Toque ou arraste na barra para mudar.',
+            { nome: t(nomesDasVelocidades[config.nivelVoz]) }));
     },
 });
 
@@ -87,5 +118,5 @@ barraVoz.addEventListener('input', () => {
 barraVoz.addEventListener('change', () => {
     const novo = Number(barraVoz.value);
     mudarConfig('nivelVoz', novo);
-    falar(`Voz ${nomesDasVelocidades[novo]}. É assim que eu vou falar.`, novo);
+    falar(t('Voz {nome}. É assim que eu vou falar.', { nome: t(nomesDasVelocidades[novo]) }), novo);
 });

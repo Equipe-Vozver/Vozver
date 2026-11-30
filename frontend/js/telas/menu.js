@@ -18,7 +18,7 @@ function limparEscolha() {
 registrarTela('menu', {
     aoAbrir() {
         limparEscolha();   // ao voltar para o menu, nenhum botão fica escolhido
-        falar('Menu. Toque em um botão para ouvir o que ele faz. Toque de novo para abrir.');
+        falar(t('Menu. Toque em um botão para ouvir o que ele faz. Toque de novo para abrir.'));
     },
 });
 
@@ -37,10 +37,11 @@ botoesDoMenu.forEach((botao) => {
 
         const nome = botao.querySelector('.nome-menu').textContent;
         document.getElementById('pilula-nome').textContent = nome;
-        pilula.setAttribute('aria-label', 'Abrir ' + nome);
+        pilula.setAttribute('aria-label', t('Abrir {nome}', { nome }));
         pilula.hidden = false;
 
-        falar(`${nome}. ${botao.dataset.explicacao} Toque de novo para abrir.`);
+        // O nome e a explicação já estão no idioma certo (o aplicarIdioma trocou na tela)
+        falar(t('{nome}. {explicacao} Toque de novo para abrir.', { nome, explicacao: botao.dataset.explicacao }));
     });
 });
 

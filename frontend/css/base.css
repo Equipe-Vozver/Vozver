@@ -200,6 +200,13 @@ button {
     white-space: nowrap;
 }
 
+/* Textos com duas versões (a Política de Privacidade): mostra só a do idioma escolhido.
+   O js/idioma.js coloca data-idioma="pt" ou "en" no <body>. */
+body[data-idioma="en"] .so-pt,
+body:not([data-idioma="en"]) .so-en {
+    display: none;
+}
+
 /* ---------- Telas ---------- */
 /* Todas as telas ficam escondidas; o JS coloca a classe "ativa" na tela da vez */
 .tela {
