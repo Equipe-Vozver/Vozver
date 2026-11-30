@@ -25,18 +25,84 @@
 
 /* Tema claro: fundo lavanda e azul-marinho */
 body[data-tema="claro"] {
-    --fundo: #e3edff;
+    /* Fundo */
+    --fundo: #ffffff;
     --fundo-tela: var(--fundo);
-    --texto: #0e1d3d;
+
+    /* Texto */
+    --texto: #000930;
+
+    /* Cartões */
     --cartao: #ffffff;
-    --borda-cartao: #304470;
-    --cartao-escolhido: #c9dbff;
-    --botao: #0e1d3d;
+    --borda-cartao: #193483;
+    --cartao-escolhido: #e4eaff;
+
+    /* Botões */
+    --botao: #051549;
     --sobre-botao: #ffffff;
-    --preenchido: #304470;
-    --trilho: #b8cbeb;
-    --borda-trilho: #0e1d3d;
-    --sombra: rgba(81, 86, 92, 0.4);
+    --gradiente-botao: linear-gradient(180deg, #000930 0%, #051549 50%, #193483 100%);
+
+    /* Barras e controles */
+    --preenchido: #193483;
+    --trilho: #d9e1f4;
+    --borda-trilho: #051549;
+
+    /* Sombra */
+    --sombra: rgba(0, 9, 48, 0.15);
+
+    /* =========================================
+   BOTÕES COM DEGRADÊ
+   ========================================= */
+
+button {
+    /* Degradê. Se a variável não existir (tema escuro), usa a cor sólida */
+    background: var(--gradiente-botao, var(--botao));
+    color: var(--sobre-botao);
+
+    border: none;
+    box-shadow: 0 4px 14px var(--sombra);
+
+    /* deixa o efeito de hover/foco suave */
+    transition:
+        filter 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Passar o mouse ou focar pelo teclado: fica mais claro */
+button:hover,
+button:focus-visible {
+    filter: brightness(1.2);
+}
+
+/* Contorno de foco bem visível (acessibilidade: navegação por teclado) */
+button:focus-visible {
+    outline: 3px solid var(--preenchido);
+    outline-offset: 3px;
+}
+
+/* Ao tocar/clicar: "afunda" um pouco */
+button:active {
+    transform: scale(0.97);
+}
+
+/* Botão desativado: sem degradê, para ficar claro que não dá para clicar */
+button:disabled {
+    background: var(--trilho);
+    color: var(--texto);
+    filter: none;
+    cursor: not-allowed;
+}
+
+/* Quem pediu menos animação no celular/PC não vê o efeito de afundar */
+@media (prefers-reduced-motion: reduce) {
+    button {
+        transition: none;
+    }
+
+    button:active {
+        transform: none;
+    }
+}
 }
 
 /* Tema escuro: o mesmo azul em degradê da logo */
