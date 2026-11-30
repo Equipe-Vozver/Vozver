@@ -23,7 +23,10 @@
     --fundo-carregamento: linear-gradient(180deg, #000a30 0%, #07154e 55%, #1a3484 100%);   /* o azul da logo */
 }
 
-/* Tema claro: fundo lavanda e azul-marinho */
+/* =========================================
+   TEMA CLARO: fundo branco e azul da marca
+   ========================================= */
+
 body[data-tema="claro"] {
     /* Fundo */
     --fundo: #ffffff;
@@ -35,7 +38,7 @@ body[data-tema="claro"] {
     /* Cartões */
     --cartao: #ffffff;
     --borda-cartao: #193483;
-    --cartao-escolhido: #e4eaff;
+    --cartao-escolhido: #051549;   /* azul-escuro: nada de fundo claro ao clicar */
 
     /* Botões */
     --botao: #051549;
@@ -49,60 +52,94 @@ body[data-tema="claro"] {
 
     /* Sombra */
     --sombra: rgba(0, 9, 48, 0.15);
+}
 
-    /* =========================================
+
+/* =========================================
    BOTÕES COM DEGRADÊ
+   O degradê vale em TODOS os estados do botão
+   (normal, passando o mouse, clicando e escolhido)
    ========================================= */
 
-button {
-    /* Degradê. Se a variável não existir (tema escuro), usa a cor sólida */
-    background: var(--gradiente-botao, var(--botao));
-    color: var(--sobre-botao);
+body[data-tema="claro"] button {
+    background: var(--gradiente-botao) !important;
+    color: var(--sobre-botao) !important;
 
     border: none;
     box-shadow: 0 4px 14px var(--sombra);
 
-    /* deixa o efeito de hover/foco suave */
     transition:
         filter 0.2s ease,
         transform 0.2s ease;
 }
 
-/* Passar o mouse ou focar pelo teclado: fica mais claro */
-button:hover,
-button:focus-visible {
+/* Ícones dentro dos botões: sempre brancos */
+body[data-tema="claro"] button svg,
+body[data-tema="claro"] button i {
+    color: var(--sobre-botao) !important;
+    fill: currentColor;
+}
+
+/* Passar o mouse: fica um pouco mais claro */
+body[data-tema="claro"] button:hover {
     filter: brightness(1.2);
 }
 
-/* Contorno de foco bem visível (acessibilidade: navegação por teclado) */
-button:focus-visible {
-    outline: 3px solid var(--preenchido);
-    outline-offset: 3px;
+
+/* =========================================
+   BORDA BRANCA
+   Aparece ao CLICAR e no botão ESCOLHIDO
+   (1º toque, esperando confirmação)
+   ========================================= */
+
+body[data-tema="claro"] button:active,
+body[data-tema="claro"] button[aria-pressed="true"],
+body[data-tema="claro"] button[aria-selected="true"],
+body[data-tema="claro"] button.escolhido,
+body[data-tema="claro"] button.selecionado,
+body[data-tema="claro"] button.ativo {
+    outline: 4px solid #ffffff;   /* a borda branca */
+    outline-offset: -10px;        /* negativo = desenhada DENTRO do botão */
 }
 
-/* Ao tocar/clicar: "afunda" um pouco */
-button:active {
+/* Ao clicar: "afunda" um pouco */
+body[data-tema="claro"] button:active {
     transform: scale(0.97);
 }
 
+
+/* =========================================
+   TECLADO E BOTÃO DESATIVADO
+   ========================================= */
+
+/* Contorno de foco ao navegar com a tecla Tab */
+body[data-tema="claro"] button:focus-visible {
+    outline: 4px solid #ffffff;
+    outline-offset: -10px;
+    box-shadow: 0 0 0 3px var(--preenchido);
+}
+
 /* Botão desativado: sem degradê, para ficar claro que não dá para clicar */
-button:disabled {
-    background: var(--trilho);
-    color: var(--texto);
+body[data-tema="claro"] button:disabled {
+    background: var(--trilho) !important;
+    color: var(--texto) !important;
     filter: none;
     cursor: not-allowed;
 }
 
-/* Quem pediu menos animação no celular/PC não vê o efeito de afundar */
+
+/* =========================================
+   MENOS ANIMAÇÃO (preferência do sistema)
+   ========================================= */
+
 @media (prefers-reduced-motion: reduce) {
-    button {
+    body[data-tema="claro"] button {
         transition: none;
     }
 
-    button:active {
+    body[data-tema="claro"] button:active {
         transform: none;
     }
-}
 }
 
 /* Tema escuro: o mesmo azul em degradê da logo */
