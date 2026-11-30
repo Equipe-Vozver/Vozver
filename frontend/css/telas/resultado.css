@@ -9,6 +9,7 @@
     border-radius: 30px;
     border: 3px solid var(--borda-cartao);
     background: var(--cartao-escolhido);
+    color: var(--branco);   /* o fundo é azul nos dois temas: letra sempre branca para dar contraste */
 }
 
 /* "CORREDOR 2 · MATINAIS": igual à plaquinha da banca */

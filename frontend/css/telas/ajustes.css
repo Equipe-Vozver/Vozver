@@ -16,8 +16,12 @@
     background: var(--cartao);
     box-shadow: 0 7px 20px var(--sombra);
     display: flex;
+    flex-wrap: wrap;           /* com a letra grande, se a palavra não cabe ("Português"), ela desce para baixo do ícone */
+    justify-content: center;
     align-items: center;
     gap: 12px;
+    padding-block: 12px;
+    flex-shrink: 0;            /* o botão cresce para caber a palavra; a tela rola, se precisar */
 }
 
 .cartao-ajuste:active {
@@ -25,7 +29,7 @@
 }
 
 .texto-ajuste {
-    flex: 1;
+    flex: 1 0 auto;   /* "auto" = a largura da palavra: é ela que decide se a palavra desce */
     text-align: center;
     font-size: calc(32px * var(--tamanho));
 }
