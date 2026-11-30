@@ -28,7 +28,7 @@ function mostrarOuvindo(sim) {
     ouvindo = sim;
     botaoMicrofone.classList.toggle('ouvindo', sim);
     botaoMicrofone.setAttribute('aria-pressed', sim ? 'true' : 'false');
-    textoMicrofone.textContent = sim ? 'Ouvindo... toque para parar' : 'Toque e fale o produto';
+    textoMicrofone.textContent = t(sim ? 'Ouvindo... toque para parar' : 'Toque e fale o produto');
 }
 
 // Guarda onde a pessoa está (0 = entrada) e mostra no seletor "Onde você está agora?"
@@ -38,17 +38,20 @@ function mudarCorredor(numero) {
 }
 
 function confirmarOndeEsta() {
-    falar(corredorAtual === 0 ? 'Certo, você está na entrada.' : `Certo, você está no corredor ${corredorAtual}.`);
+    falar(corredorAtual === 0 ? t('Certo, você está na entrada.')
+                              : t('Certo, você está no corredor {numero}.', { numero: corredorAtual }));
 }
 
 registrarTela('busca', {
     aoAbrir() {
         seletorOndeEstou.value = String(corredorAtual);   // mostra o último corredor deduzido
-        const ondeEsta = corredorAtual === 0 ? '' : `Você está no corredor ${corredorAtual}. `;
+        mostrarOuvindo(false);   // escreve o texto do microfone no idioma escolhido
+        const ondeEsta = corredorAtual === 0 ? '' : t('Você está no corredor {numero}.', { numero: corredorAtual }) + ' ';
         if (Reconhecedor) {
-            falar(`Buscar por voz. ${ondeEsta}Toque no microfone e fale o nome do produto, por exemplo: Toddy, sal ou miojo. Para dizer onde você está, fale: estou no corredor 2.`);
+            falar(t('Buscar por voz. {ondeEsta}Toque no microfone e fale o nome do produto, por exemplo: Toddy, sal ou miojo. ' +
+                    'Para dizer onde você está, fale: estou no corredor 2.', { ondeEsta }));
         } else {
-            falar(`Buscar. ${ondeEsta}${SEM_DITADO}`);
+            falar(t('Buscar. {ondeEsta}{semDitado}', { ondeEsta, semDitado: t(SEM_DITADO) }));
         }
     },
     aoSair() {
@@ -62,7 +65,7 @@ registrarTela('busca', {
 // ---------- Microfone ----------
 botaoMicrofone.addEventListener('click', () => {
     if (!Reconhecedor) {
-        falar(SEM_DITADO);
+        falar(t(SEM_DITADO));
         campoBusca.focus();
         return;
     }
@@ -76,7 +79,7 @@ botaoMicrofone.addEventListener('click', () => {
     pararDeFalar();   // para o app não ouvir a própria voz
 
     reconhecedor = new Reconhecedor();
-    reconhecedor.lang = 'pt-BR';
+    reconhecedor.lang = emIngles() ? 'en-US' : 'pt-BR';   // entende a fala no idioma escolhido
     reconhecedor.interimResults = false;   // só o resultado final
     reconhecedor.maxAlternatives = 1;
 
@@ -89,14 +92,14 @@ botaoMicrofone.addEventListener('click', () => {
 
     reconhecedor.onerror = (evento) => {
         if (evento.error === 'not-allowed') {
-            falar('O vozver precisa do microfone. Permita o uso do microfone no navegador, ou digite o produto.');
+            falar(t('O vozver precisa do microfone. Permita o uso do microfone no navegador, ou digite o produto.'));
         } else if (evento.error === 'network') {
             // O ditado do Chrome usa a internet para entender a fala
-            falar('Sem internet o microfone não funciona. Digite o nome do produto no campo de busca.');
+            falar(t('Sem internet o microfone não funciona. Digite o nome do produto no campo de busca.'));
         } else if (evento.error === 'no-speech') {
-            falar('Não ouvi nada. Toque no microfone e fale de novo.');
+            falar(t('Não ouvi nada. Toque no microfone e fale de novo.'));
         } else if (evento.error !== 'aborted') {
-            falar('Não entendi. Toque no microfone e fale de novo, ou digite o produto.');
+            falar(t('Não entendi. Toque no microfone e fale de novo, ou digite o produto.'));
         }
     };
 
@@ -121,7 +124,8 @@ seletorOndeEstou.addEventListener('change', () => {
 
 // ---------- "Estou no corredor 2" (falando ou digitando) ----------
 // O reconhecimento de voz às vezes escreve o número por extenso ("dois")
-const NUMEROS_FALADOS = { um: 1, dois: 2, tres: 3, quatro: 4 };
+// Em inglês também: "I am in aisle two", "I'm at the entrance"
+const NUMEROS_FALADOS = { um: 1, dois: 2, tres: 3, quatro: 4, one: 1, two: 2, three: 3, four: 4 };
 
 // Procura "estou no corredor 2" ou "estou na entrada" no que a pessoa falou.
 // Devolve o corredor (0 = entrada) e o resto da frase; ou null se ela não falou onde está.
@@ -129,12 +133,13 @@ function entenderOndeEstou(texto) {
     // deixa minúsculo e sem acento: "Tô" vira "to"
     const simples = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    const naEntrada = simples.match(/\b(estou|to) na entrada\b/);
+    const naEntrada = simples.match(/\b(estou|to) na entrada\b/) || simples.match(/\b(i am|i'?m) at the entrance\b/);
     if (naEntrada) {
         return { corredor: 0, resto: simples.replace(naEntrada[0], '') };
     }
 
-    const noCorredor = simples.match(/\b(estou|to) no corredor (\d+|um|dois|tres|quatro)\b/);
+    const noCorredor = simples.match(/\b(estou|to) no corredor (\d+|um|dois|tres|quatro)\b/)
+        || simples.match(/\b(i am|i'?m) in aisle (\d+|one|two|three|four)\b/);
     if (!noCorredor) {
         return null;
     }
@@ -145,7 +150,7 @@ function entenderOndeEstou(texto) {
 // ---------- Buscar na API e mostrar ----------
 async function buscar(texto) {
     if (texto.trim() === '') {
-        falar('Fale ou digite o nome de um produto.');
+        falar(t('Fale ou digite o nome de um produto.'));
         return;
     }
 
@@ -154,7 +159,7 @@ async function buscar(texto) {
     if (ondeEsta) {
         const ultimoCorredor = seletorOndeEstou.options.length - 1;   // as opções do seletor: entrada + corredores
         if (ondeEsta.corredor > ultimoCorredor) {
-            falar(`Esse corredor não existe. O mercado tem os corredores de 1 a ${ultimoCorredor}.`);
+            falar(t('Esse corredor não existe. O mercado tem os corredores de 1 a {ultimo}.', { ultimo: ultimoCorredor }));
             return;
         }
         mudarCorredor(ondeEsta.corredor);
@@ -170,12 +175,12 @@ async function buscar(texto) {
     try {
         resultados = await buscarProdutosPorNome(texto);
     } catch (erro) {
-        falar('Não consegui falar com o servidor do vozver. Confira a internet.');
+        falar(t('Não consegui falar com o servidor do vozver. Confira a internet.'));
         return;
     }
     if (resultados.length === 0) {
-        resumoBusca.textContent = `Não encontrei "${texto}".`;
-        falar(`Não encontrei ${texto}. Tente falar de outro jeito, por exemplo: Toddy, sal ou miojo.`);
+        resumoBusca.textContent = t('Não encontrei "{texto}".', { texto });
+        falar(t('Não encontrei {texto}. Tente falar de outro jeito, por exemplo: Toddy, sal ou miojo.', { texto }));
         return;
     }
 

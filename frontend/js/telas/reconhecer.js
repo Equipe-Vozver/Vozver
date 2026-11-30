@@ -27,7 +27,7 @@ async function ligarReconhecimento() {
         await videoReconhecer.play();
         olharACamera();
     } catch (erro) {
-        falar('Não consegui ligar a câmera. Use o leitor de código de barras.');
+        falar(t('Não consegui ligar a câmera. Use o leitor de código de barras.'));
     }
 }
 
@@ -65,22 +65,22 @@ async function olharACamera() {
 async function mostrarReconhecido(codigo) {
     const produto = await buscarProdutoPorCodigo(codigo);   // a mesma busca do leitor de código
     if (!produto) {
-        falar('Não achei esse produto. Use o leitor de código de barras.');
+        falar(t('Não achei esse produto. Use o leitor de código de barras.'));
         return;
     }
     cartaoReconhecido.innerHTML = `
-        <p class="produto-info">Parece ser</p>
+        <p class="produto-info">${t('Parece ser')}</p>
         <p class="produto-nome">${escapar(produto.nome)}</p>
         <p class="produto-info">${escapar(produto.marca)} · ${escapar(produto.peso)}</p>
         <p class="produto-preco">${precoEmTexto(produto.preco)}</p>
         <div class="linha-botoes">
-            <button class="botao-pequeno" type="button" data-acao="codigo">Ler código de barras</button>
-            <button class="botao-pequeno" type="button" data-acao="outro">Reconhecer outro</button>
+            <button class="botao-pequeno" type="button" data-acao="codigo">${t('Ler código de barras')}</button>
+            <button class="botao-pequeno" type="button" data-acao="outro">${t('Reconhecer outro')}</button>
         </div>
     `;
     cartaoReconhecido.hidden = false;
-    falar(`Parece ser ${produto.nome}, ${produto.marca}. Preço: ${precoFalado(produto.preco)}. ` +
-          'Para confirmar e ouvir os detalhes, toque em Ler código de barras.');
+    falar(t('Parece ser {nome}, {marca}. Preço: {preco}. Para confirmar e ouvir os detalhes, toque em Ler código de barras.',
+            { nome: produto.nome, marca: produto.marca, preco: precoFalado(produto.preco) }));
 }
 
 // Os 2 botões do cartão
@@ -92,7 +92,7 @@ cartaoReconhecido.addEventListener('click', (evento) => {
     if (acao === 'outro') {
         cartaoReconhecido.hidden = true;
         vezesIguais = 0;
-        falar('Mostre a frente do próximo produto.');
+        falar(t('Mostre a frente do próximo produto.'));
         olharACamera();
     }
 });
@@ -101,7 +101,7 @@ registrarTela('reconhecer', {
     aoAbrir() {
         cartaoReconhecido.hidden = true;
         vezesIguais = 0;
-        falar('Reconhecer produto. Mostre a frente da embalagem para a câmera, a um palmo de distância.');
+        falar(t('Reconhecer produto. Mostre a frente da embalagem para a câmera, a um palmo de distância.'));
         ligarReconhecimento();
     },
     aoSair() {

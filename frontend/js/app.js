@@ -1,10 +1,6 @@
 // ===== Liga tudo (este arquivo é carregado por último) =====
 
-// 1) Mostra as escolhas salvas (tema e tamanho da letra) e desenha os ícones
-aplicarAjustes();
-desenharIcones();
-
-// 2) Todos os botões VOLTAR fazem a mesma coisa
+// 1) Todos os botões VOLTAR fazem a mesma coisa
 document.querySelectorAll('.botao-voltar').forEach((botao) => {
     botao.setAttribute('aria-describedby', 'dica-voltar');
     botao.addEventListener('click', voltar);
@@ -14,6 +10,12 @@ dicaVoltar.id = 'dica-voltar';
 dicaVoltar.className = 'so-leitor';
 dicaVoltar.textContent = 'Volta para a tela anterior';
 document.body.appendChild(dicaVoltar);
+
+// 2) Guarda os textos da página em português (para poder trocar de idioma),
+//    mostra as escolhas salvas (tema, tamanho da letra, idioma) e desenha os ícones
+guardarTextosDaPagina();
+aplicarAjustes();
+desenharIcones();
 
 // 3) Botões com data-ir="..." abrem a tela com esse nome (ex.: Fonte e Voz nos Ajustes)
 document.querySelectorAll('[data-ir]').forEach((botao) => {

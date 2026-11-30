@@ -91,7 +91,7 @@
             </button>
 
             <button class="cartao-menu" type="button" data-tela="ajustes"
-                    data-explicacao="Mude o tema, o tamanho da letra e a velocidade da voz.">
+                    data-explicacao="Mude o tema, o tamanho da letra, a velocidade da voz e o idioma.">
                 <span class="icone" data-icone="engrenagem" data-tamanho="70"></span>
                 <span class="nome-menu">Ajustes</span>
             </button>
@@ -125,6 +125,13 @@
                 <span class="texto-ajuste">Voz</span>
             </button>
             <span id="dica-voz" class="so-leitor">Abre o ajuste da velocidade da voz</span>
+
+            <!-- Idioma: troca o app inteiro entre português e inglês (js/idioma.js).
+                 O nome do idioma aparece sempre na própria língua: "Português" / "English". -->
+            <button id="botao-idioma" class="cartao-ajuste" type="button">
+                <span class="icone" data-icone="globo" data-tamanho="84"></span>
+                <span id="texto-idioma" class="texto-ajuste">Português</span>
+            </button>
 
             <a href="#politica" class="link">Política de Privacidade</a>
         </div>
@@ -322,7 +329,11 @@
     <section id="politica" class="tela">
         <div class="conteudo texto-longo">
             <h1 class="titulo" tabindex="-1">Política de Privacidade</h1>
-            <p class="versao">Versão 2.1 · Atualizada em 17/11/2026</p>
+
+            <!-- A Política tem dois textos completos: um em português (so-pt) e um em inglês (so-en).
+                 O CSS mostra só o do idioma escolhido (css/base.css). -->
+            <div class="so-pt">
+            <p class="versao">Versão 2.2 · Atualizada em 30/11/2026</p>
 
             <h2>Em resumo</h2>
             <ul>
@@ -338,8 +349,9 @@
             <h2>2. Quais dados usamos</h2>
             <ul>
                 <li><strong>Leitor de código de barras:</strong> a câmera procura o código no próprio aparelho. Só o número lido é enviado ao servidor do vozver, para buscar o produto. As imagens não são enviadas nem guardadas.</li>
+                <li><strong>Reconhecer produto:</strong> a imagem da câmera é analisada no próprio aparelho, por um modelo que fica guardado no celular. As imagens não são enviadas nem guardadas. Só o código do produto reconhecido é usado para buscar o preço.</li>
                 <li><strong>Busca por voz:</strong> o reconhecimento da sua voz é feito pelo navegador do seu aparelho. No Google Chrome, o áudio é enviado ao Google para virar texto, seguindo a política de privacidade do Google. O vozver não recebe nem guarda o áudio: só o texto reconhecido é enviado ao servidor do vozver, para buscar o produto.</li>
-                <li><strong>Ajustes:</strong> tema, tamanho da letra e velocidade da voz ficam salvos só no seu aparelho.</li>
+                <li><strong>Ajustes:</strong> tema, tamanho da letra, velocidade da voz e idioma ficam salvos só no seu aparelho.</li>
                 <li><strong>Hospedagem:</strong> o site fica hospedado no Render (render.com), uma empresa com servidores fora do Brasil. Ela pode registrar dados técnicos de acesso, como endereço IP, tipo de navegador, data e hora.</li>
             </ul>
             <p>Não pedimos nome, CPF, telefone, endereço, senha nem dados de pagamento.</p>
@@ -375,6 +387,66 @@
             <p>E-mail: vozvercontato@gmail.com<br>
                Responsável pela proteção de dados: Equipe vozver<br>
                Equipe vozver: Alexsandra, Daniel, Gabriel, Isabella, Laryssa, Melissa e Samuel.</p>
+            </div>
+
+            <!-- English version of the Privacy Policy -->
+            <div class="so-en" lang="en">
+            <p class="versao">Version 2.2 · Updated on 11/30/2026</p>
+
+            <h2>In short</h2>
+            <ul>
+                <li>You use vozver without creating an account, without a password and without an e-mail.</li>
+                <li>The camera and the microphone only work when you allow them, and you can turn them off whenever you want.</li>
+                <li>We do not sell your data.</li>
+            </ul>
+
+            <h2>1. Who we are</h2>
+            <p>vozver is an accessibility web app (PWA) that helps people with low vision shop at the supermarket. It reads aloud what is on the screen, reads product barcodes and says which aisle each product is in.</p>
+            <p>The project was created by students of the Pró-Profissão course (Instituto PROA in partnership with SENAC) as a Demoday project. The vozver team is the data controller, according to the Brazilian General Data Protection Law (LGPD, Law No. 13,709/2018).</p>
+
+            <h2>2. What data we use</h2>
+            <ul>
+                <li><strong>Barcode reader:</strong> the camera looks for the code on the device itself. Only the number read is sent to the vozver server, to find the product. Images are not sent or stored.</li>
+                <li><strong>Recognize product:</strong> the camera image is analyzed on the device itself, by a model stored on the phone. Images are not sent or stored. Only the code of the recognized product is used to find the price.</li>
+                <li><strong>Voice search:</strong> your voice is recognized by your device's browser. In Google Chrome, the audio is sent to Google to be turned into text, following Google's privacy policy. vozver does not receive or keep the audio: only the recognized text is sent to the vozver server, to find the product.</li>
+                <li><strong>Settings:</strong> theme, text size, voice speed and language are saved only on your device.</li>
+                <li><strong>Hosting:</strong> the site is hosted on Render (render.com), a company with servers outside Brazil. It may record technical access data, such as IP address, browser type, date and time.</li>
+            </ul>
+            <p>We do not ask for your name, ID number, phone, address, password or payment data.</p>
+
+            <h2>3. Why we use it and the legal basis</h2>
+            <ul>
+                <li><strong>To provide the service you asked for</strong> (art. 7, V): using the camera and the microphone to find products.</li>
+                <li><strong>Your consent</strong> (art. 7, I): when the browser asks if vozver can use the camera or the microphone. You can withdraw this permission at any time in the browser settings.</li>
+                <li><strong>Our legitimate interest</strong> (art. 7, IX): keeping the site working and secure.</li>
+            </ul>
+            <p>We do not use the data for advertising or to create a profile about you.</p>
+
+            <h2>4. Who we share it with</h2>
+            <p>We do not sell or rent data. These may take part in running vozver: your device's browser (in Chrome, Google does the voice recognition), the hosting platform Render and, if the law or a court order requires it, the authorities.</p>
+            <p><strong>Data outside Brazil:</strong> since Google and Render have servers in other countries, some technical data may be processed outside Brazil. This only happens so the service can work and follows the LGPD rules for international transfer (art. 33).</p>
+
+            <h2>5. How long we keep it</h2>
+            <ul>
+                <li><strong>Images and audio:</strong> used at the moment and not stored.</li>
+                <li><strong>Settings:</strong> stay on your device until you clear the browser data.</li>
+                <li><strong>Technical records:</strong> follow the hosting platform's retention period.</li>
+            </ul>
+
+            <h2>6. Your rights</h2>
+            <p>The LGPD (art. 18) guarantees that you can ask, at any time and for free: access to your data, correction, deletion, portability, information about sharing and the withdrawal of consent. If you think your rights were not respected, you can file a complaint with the Brazilian National Data Protection Authority (ANPD), at gov.br/anpd.</p>
+
+            <h2>7. How we protect your data</h2>
+            <p>vozver uses a secure connection (HTTPS), collects little data and only turns on the camera and the microphone with your permission. If there is an incident that may put you at risk, we will tell you and the ANPD, as the law requires.</p>
+
+            <h2>8. Changes to this policy</h2>
+            <p>vozver is still under development. When a new feature changes the use of data, we will update this page and the date at the top.</p>
+
+            <h2>9. Contact us</h2>
+            <p>E-mail: vozvercontato@gmail.com<br>
+               Data protection officer: vozver team<br>
+               vozver team: Alexsandra, Daniel, Gabriel, Isabella, Laryssa, Melissa and Samuel.</p>
+            </div>
         </div>
         <button class="botao-voltar" type="button">VOLTAR</button>
     </section>
@@ -386,6 +458,7 @@
     <script src="vendor/teachablemachine-image.min.js"></script>
     <script src="js/icones.js"></script>
     <script src="js/config_e_voz.js"></script>
+    <script src="js/idioma.js"></script>
     <script src="js/navegacao.js"></script>
     <script src="js/sem_internet.js"></script>
     <script src="js/api.js"></script>

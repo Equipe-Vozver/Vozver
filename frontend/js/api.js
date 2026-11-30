@@ -9,6 +9,9 @@
 //
 // SEM INTERNET: se o servidor não responder em 4 segundos (ou der erro),
 // a resposta vem da cópia dos produtos guardada no celular (js/sem_internet.js).
+//
+// EM INGLÊS: o servidor só fala português. Os produtos que chegam passam pelo
+// traduzirProduto() e a busca passa pelo buscaEmPortugues() (os dois estão em js/idioma.js).
 
 // Pergunta ao servidor. Se não der, usa o plano reserva "semInternet".
 async function perguntarAoServidor(endereco, semInternet) {
@@ -31,39 +34,49 @@ async function perguntarAoServidor(endereco, semInternet) {
 }
 
 // Procura um produto pelo código de barras. Devolve null se não achar.
-function buscarProdutoPorCodigo(codigo) {
-    return perguntarAoServidor('api/produtos/codigo/' + encodeURIComponent(codigo),
+async function buscarProdutoPorCodigo(codigo) {
+    const produto = await perguntarAoServidor('api/produtos/codigo/' + encodeURIComponent(codigo),
         () => codigoSemInternet(codigo));
+    return traduzirProduto(produto);
 }
 
 // Procura pelo que a pessoa falou ou digitou. Devolve uma lista (do mais barato ao mais caro).
-function buscarProdutosPorNome(texto) {
-    return perguntarAoServidor('api/produtos/busca?texto=' + encodeURIComponent(texto) + '&de=' + corredorAtual,
-        () => nomeSemInternet(texto, corredorAtual));
+async function buscarProdutosPorNome(texto) {
+    const busca = buscaEmPortugues(texto);   // em inglês: "salt" vira "sal"
+    const de = corredorAtual;                // o caminho começa de onde a pessoa está
+    const lista = await perguntarAoServidor('api/produtos/busca?texto=' + encodeURIComponent(busca) + '&de=' + de,
+        () => nomeSemInternet(busca, de));
+    return lista.map((produto) => traduzirProduto(produto, de));
 }
 
 // Produtos da mesma categoria, do mais barato para o mais caro (a balança)
-function buscarProdutosDaCategoria(categoria) {
-    return perguntarAoServidor('api/produtos/categoria/' + encodeURIComponent(categoria),
+async function buscarProdutosDaCategoria(categoria) {
+    const lista = await perguntarAoServidor('api/produtos/categoria/' + encodeURIComponent(categoria),
         () => categoriaSemInternet(categoria));
+    return lista.map((produto) => traduzirProduto(produto));
 }
 
 // ---------- Ajudantes para mostrar e falar preços ----------
 // O preço vem em centavos (1890 = R$ 18,90) para não ter erro de conta com vírgula.
 
-// 1890 vira "R$ 18,90" (para mostrar na tela)
+// 1890 vira "R$ 18,90" (para mostrar na tela). Em inglês o centavo vem depois do ponto: "R$ 18.90"
 function precoEmTexto(centavos) {
-    return 'R$ ' + (centavos / 100).toFixed(2).replace('.', ',');
+    const numero = (centavos / 100).toFixed(2);
+    return 'R$ ' + (emIngles() ? numero : numero.replace('.', ','));
 }
 
 // 1890 vira "18 reais e 90 centavos" (para o app falar certinho)
 function precoFalado(centavos) {
     const reais = Math.floor(centavos / 100);
     const resto = centavos % 100;
+    // 1 real (no singular); 2 reais, 3 reais... (no plural)
+    const moeda = reais === 1 ? t('real') : t('reais');
     if (resto === 0) {
-        return `${reais} reais`;
+        return `${reais} ${moeda}`;
     }
-    return `${reais} reais e ${resto} centavos`;
+    return t('{reais} {moeda} e {centavos} {unidade}', {
+        reais, moeda, centavos: resto, unidade: t(resto === 1 ? 'centavo' : 'centavos'),
+    });
 }
 
 // Protege o HTML: troca < > & " por códigos, para um texto nunca virar código na página

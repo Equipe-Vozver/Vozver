@@ -57,7 +57,7 @@ async function ligarCamera() {
 
     // A câmera só funciona em site seguro (https) ou no próprio computador (localhost)
     if (!window.isSecureContext || !navigator.mediaDevices) {
-        mostrarSemCamera('A câmera só funciona com endereço seguro (https). Use o campo Digitar o código.');
+        mostrarSemCamera(t('A câmera só funciona com endereço seguro (https). Use o campo Digitar o código.'));
         return;
     }
 
@@ -92,9 +92,9 @@ async function ligarCamera() {
         }
     } catch (erro) {
         if (erro.name === 'NotAllowedError') {
-            mostrarSemCamera('O vozver precisa usar a câmera. Toque em Ligar câmera e depois em Permitir.');
+            mostrarSemCamera(t('O vozver precisa usar a câmera. Toque em Ligar câmera e depois em Permitir.'));
         } else {
-            mostrarSemCamera('Não consegui ligar a câmera. Toque em Ligar câmera para tentar de novo.');
+            mostrarSemCamera(t('Não consegui ligar a câmera. Toque em Ligar câmera para tentar de novo.'));
         }
     }
 }
@@ -123,7 +123,7 @@ document.getElementById('botao-ligar-camera').addEventListener('click', ligarCam
 // Ajuda quem tem baixa visão em corredor escuro ou com reflexo na embalagem.
 async function mostrarLanterna(ligada) {
     botaoLanterna.setAttribute('aria-pressed', String(ligada));
-    botaoLanterna.textContent = ligada ? 'Desligar lanterna' : 'Ligar lanterna';
+    botaoLanterna.textContent = t(ligada ? 'Desligar lanterna' : 'Ligar lanterna');
     if (!fluxoDaCamera) {
         botaoLanterna.hidden = true;   // sem câmera, sem lanterna
         return;
@@ -136,7 +136,7 @@ async function mostrarLanterna(ligada) {
 botaoLanterna.addEventListener('click', () => {
     const ligar = botaoLanterna.getAttribute('aria-pressed') !== 'true';
     mostrarLanterna(ligar);
-    falar(ligar ? 'Lanterna ligada.' : 'Lanterna desligada.');
+    falar(t(ligar ? 'Lanterna ligada.' : 'Lanterna desligada.'));
 });
 
 // ---------- Dica falada ----------
@@ -152,9 +152,9 @@ function darDica() {
     if (!lendo || telaAtual !== 'ler_codigo') {
         return;
     }
-    const lanterna = botaoLanterna.hidden ? '' : ' Se estiver escuro, toque em Ligar lanterna.';
-    falar('Ainda não achei o código. Ele costuma ficar atrás ou embaixo da embalagem. ' +
-          'Gire o produto devagar, a um palmo da câmera.' + lanterna);
+    const lanterna = botaoLanterna.hidden ? '' : ' ' + t('Se estiver escuro, toque em Ligar lanterna.');
+    falar(t('Ainda não achei o código. Ele costuma ficar atrás ou embaixo da embalagem. ' +
+            'Gire o produto devagar, a um palmo da câmera.') + lanterna);
 }
 
 // ---------- Procurar o código na imagem ----------
@@ -204,10 +204,10 @@ async function mostrarProdutoDoCodigo(codigo, digitado = false) {
 
     if (!produto) {
         if (produto === undefined) {
-            falar('Não consegui falar com o servidor do vozver. Confira a internet.');
+            falar(t('Não consegui falar com o servidor do vozver. Confira a internet.'));
         } else {
-            falar(digitado ? 'Produto não encontrado. Confira os números e tente de novo.'
-                           : 'Produto não encontrado. Vou tentar de novo em 3 segundos.');
+            falar(t(digitado ? 'Produto não encontrado. Confira os números e tente de novo.'
+                             : 'Produto não encontrado. Vou tentar de novo em 3 segundos.'));
         }
         if (!digitado) {
             setTimeout(voltarALer, 3000);   // a câmera tenta de novo sozinha
@@ -217,10 +217,8 @@ async function mostrarProdutoDoCodigo(codigo, digitado = false) {
 
     mostrarCartao(produto);
     corredorAtual = produto.corredor;   // leu o produto: a pessoa está no corredor dele
-    falar(
-        `${produto.nome}, ${produto.marca}, ${produto.peso}. Preço: ${precoFalado(produto.preco)}. ` +
-        'Embaixo tem os botões: ouvir detalhes, comparar preços e ler outro.'
-    );
+    falar(t('{nome}, {marca}, {peso}. Preço: {preco}. Embaixo tem os botões: ouvir detalhes, comparar preços e ler outro.',
+            { nome: produto.nome, marca: produto.marca, peso: produto.peso, preco: precoFalado(produto.preco) }));
 }
 
 // Monta o cartão com nome, marca, peso, preço e 3 botões
@@ -232,13 +230,13 @@ function mostrarCartao(produto) {
         <p class="produto-preco">${precoEmTexto(produto.preco)}</p>
         <div class="linha-botoes">
             <button class="botao-pequeno" type="button" data-acao="detalhes"
-                    aria-describedby="dica-detalhes">Ouvir detalhes</button>
-            <button class="botao-pequeno" type="button" data-acao="comparar" aria-label="Comparar preços">
+                    aria-describedby="dica-detalhes">${t('Ouvir detalhes')}</button>
+            <button class="botao-pequeno" type="button" data-acao="comparar" aria-label="${t('Comparar preços')}">
                 <span class="icone-balanca" aria-hidden="true"></span>
             </button>
-            <button class="botao-pequeno" type="button" data-acao="outro">Ler outro</button>
+            <button class="botao-pequeno" type="button" data-acao="outro">${t('Ler outro')}</button>
         </div>
-        <span id="dica-detalhes" class="so-leitor">Fala os ingredientes e a tabela nutricional</span>
+        <span id="dica-detalhes" class="so-leitor">${t('Fala os ingredientes e a tabela nutricional')}</span>
     `;
     cartaoProduto.hidden = false;
 }
@@ -258,7 +256,9 @@ cartaoProduto.addEventListener('click', (evento) => {
     const acao = botao.dataset.acao;
 
     if (acao === 'detalhes') {
-        falar(`Ingredientes: ${produtoAtual.ingredientes} Tabela nutricional: ${produtoAtual.nutricional}`);
+        // Em inglês, os ingredientes continuam em português: é o texto oficial da embalagem
+        falar(t('Ingredientes: {ingredientes} Tabela nutricional: {nutricional}',
+                { ingredientes: produtoAtual.ingredientes, nutricional: produtoAtual.nutricional }));
     }
     if (acao === 'comparar') {
         produtoParaComparar = produtoAtual;
@@ -266,7 +266,7 @@ cartaoProduto.addEventListener('click', (evento) => {
     }
     if (acao === 'outro') {
         fecharCartao();
-        falar('Aponte a câmera para o próximo código de barras.');
+        falar(t('Aponte a câmera para o próximo código de barras.'));
         voltarALer();
     }
 });
@@ -277,7 +277,7 @@ document.getElementById('form-codigo').addEventListener('submit', (evento) => {
     const campo = document.getElementById('campo-codigo');
     const codigo = campo.value.replace(/\D/g, '');   // fica só com os números
     if (codigo === '') {
-        falar('Digite os números do código de barras.');
+        falar(t('Digite os números do código de barras.'));
         return;
     }
     lendo = false;
@@ -291,9 +291,9 @@ registrarTela('ler_codigo', {
         // Veio do menu: começa do zero. Voltou do Comparar: mantém o cartão aberto.
         if (!voltando) {
             fecharCartao();
-            falar('Ler código de barras. Aponte a câmera para o código de barras do produto, devagar, a um palmo de distância.');
+            falar(t('Ler código de barras. Aponte a câmera para o código de barras do produto, devagar, a um palmo de distância.'));
         } else if (produtoAtual) {
-            falar(`${produtoAtual.nome}. Embaixo tem os botões: ouvir detalhes, comparar preços e ler outro.`);
+            falar(t('{nome}. Embaixo tem os botões: ouvir detalhes, comparar preços e ler outro.', { nome: produtoAtual.nome }));
         }
         ligarCamera();
     },

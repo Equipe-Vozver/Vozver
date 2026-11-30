@@ -22,7 +22,7 @@ registrarTela('carregamento', {
 registrarTela('boas_vindas', {
     aoAbrir() {
         // Se o navegador deixar, já fala; se não deixar, fala no primeiro toque
-        falar('Olá! Bem-vindo ao vozver. Toque em qualquer lugar da tela para começar.');
+        falar(t('Olá! Bem-vindo ao vozver. Toque em qualquer lugar da tela para começar.'));
     },
 });
 
@@ -38,8 +38,8 @@ document.getElementById('botao-comecar').addEventListener('click', () => {
 // ---------- 3. Prepare seu vozver (só na primeira vez) ----------
 registrarTela('prepare', {
     aoAbrir() {
-        falar('Prepare seu vozver. Primeiro botão: personalize sua experiência. Segundo botão: começar agora. ' +
-              'Ao tocar em um deles, você concorda com a Política de Privacidade.');
+        falar(t('Prepare seu vozver. Primeiro botão: personalize sua experiência. Segundo botão: começar agora. ' +
+                'Ao tocar em um deles, você concorda com a Política de Privacidade.'));
     },
 });
 
