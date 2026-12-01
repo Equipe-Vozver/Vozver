@@ -1,13 +1,4 @@
-# =====================================================================
-# Produtos do vozver vindos do banco MySQL
-#
-# Tem as MESMAS funções do produtos_teste.py (buscar_por_codigo,
-# buscar_por_nome e buscar_por_categoria) e devolve o produto no MESMO
-# formato. Por isso o front-end não precisa mudar nada.
-#
-# Os dados de acesso ao banco vêm do arquivo .env (nunca do código).
-# Todo SQL usa %s: o PyMySQL coloca o valor com segurança (sem SQL injection).
-# =====================================================================
+# ===== Produtos do vozver vindos do banco MySQL =====
 
 import os
 
@@ -15,22 +6,20 @@ import pymysql
 from dotenv import load_dotenv
 
 from corredores import com_onde_fica
-# As regras de "entender o que a pessoa falou" são as mesmas da lista de teste
 from produtos_teste import mais_parecidos
 
-load_dotenv()   # lê o backend/.env
+load_dotenv()
 
 
 def certificado_ssl():
-    """Caminho do ca.pem, quando o banco exige conexão segura (SSL), como o da Aiven.
-    No XAMPP a variável DB_SSL_CA fica vazia e a conexão é normal."""
+    """Caminho do ca.pem, quando o banco exige conexão segura (SSL), como o da Aiven."""
     nome = os.getenv("DB_SSL_CA")
     if not nome:
         return None
-    # O ca.pem fica na mesma pasta deste arquivo (backend/)
     return os.path.join(os.path.dirname(__file__), nome)
 
 
+# Os dados de acesso vêm do .env (nunca escritos no código)
 def conectar():
     """Abre uma conexão com o banco usando os dados do .env."""
     return pymysql.connect(
@@ -40,11 +29,12 @@ def conectar():
         password=os.getenv("DB_SENHA", ""),
         database=os.getenv("DB_NOME", "vozver"),
         charset="utf8mb4",
-        cursorclass=pymysql.cursors.DictCursor,   # cada linha vem como dicionário
-        ssl_ca=certificado_ssl(),                 # None = sem SSL (XAMPP)
+        cursorclass=pymysql.cursors.DictCursor,
+        ssl_ca=certificado_ssl(),
     )
 
 
+# Todo SQL usa %s: o PyMySQL coloca o valor com segurança (sem SQL injection)
 def consultar(sql, parametros=()):
     """Roda um SELECT e devolve a lista de linhas. Sempre fecha a conexão."""
     conexao = conectar()
@@ -89,9 +79,7 @@ def peso_falado(quantidade, unidade):
 
 
 def preco_por_quilo(preco, quantidade, unidade):
-    """Quanto custaria 1 quilo (ou 1 litro), em centavos.
-    Ex.: 350 g por 949 centavos -> 2711 centavos o quilo.
-    Devolve None quando não dá para comparar (ex.: "un")."""
+    """Quanto custaria 1 quilo (ou 1 litro), em centavos."""
     numero = float(quantidade)
     if numero <= 0:
         return None
@@ -107,7 +95,7 @@ def texto_nutricional(linha):
     if not linha["alimento"]:
         return "Não é alimento. Não ingerir. Mantenha longe de crianças."
     if linha["porcao_descricao"] is None:
-        return "Este produto não tem tabela nutricional cadastrada."
+        return "Este produto não tem tabela nutricional."
 
     frase = (
         f'Porção de {linha["porcao_descricao"]}: '
@@ -143,8 +131,7 @@ def montar_produto(linha):
 
 
 def ordem_de_preco(produto):
-    """Para ordenar do mais em conta para o mais caro: pelo preço por quilo,
-    ou pelo preço da embalagem quando não dá para calcular o quilo."""
+    """Para ordenar do mais em conta para o mais caro: pelo preço por quilo,"""
     if produto["preco_por_quilo"] is not None:
         return produto["preco_por_quilo"]
     return produto["preco"]
@@ -161,15 +148,13 @@ def buscar_por_codigo(codigo):
 
 
 def buscar_por_nome(texto, de=0):
-    """Procura pelo que a pessoa falou ou digitou, do mais em conta para o mais caro.
-    São poucos produtos: pega todos e compara no Python, com a mesma regra da lista de teste."""
+    """Procura pelo que a pessoa falou ou digitou, do mais em conta para o mais caro."""
     produtos = [montar_produto(linha) for linha in consultar("SELECT * FROM vw_produtos")]
     return [com_onde_fica(produto, de) for produto in mais_parecidos(produtos, texto, ordem_de_preco)]
 
 
 def buscar_por_categoria(categoria):
-    """Produtos da mesma categoria, do mais em conta para o mais caro (a balança).
-    Compara pelo preço por quilo (ou litro), porque as embalagens têm pesos diferentes."""
+    """Produtos da mesma categoria, do mais em conta para o mais caro (a balança)."""
     linhas = consultar("SELECT * FROM vw_produtos WHERE categoria = %s", (categoria,))
     lista = [montar_produto(linha) for linha in linhas]
     lista.sort(key=ordem_de_preco)

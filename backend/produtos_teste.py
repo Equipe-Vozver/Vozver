@@ -1,13 +1,4 @@
-# =====================================================================
-# Produtos de teste do vozver
-#
-# Enquanto o banco MySQL ainda não tem preço e corredor, a API usa esta lista.
-# Os campos aqui (preco, corredor...) são os que o banco vai precisar ter.
-# Na fase do banco de dados, estas funções passam a buscar no MySQL
-# (o main.py não precisa mudar: ele só chama estas funções).
-#
-# O preço fica em centavos (1890 = R$ 18,90) para não ter erro de conta com vírgula.
-# =====================================================================
+# ===== Produtos de teste do vozver =====
 
 import re
 import unicodedata
@@ -107,7 +98,6 @@ PRODUTOS = [
         "nutricional": "Porção de 130 gramas: 88 calorias, 17 gramas de carboidratos e 280 miligramas de sódio.",
     },
     # ---------- Corredor 4: limpeza ----------
-    # Produto de limpeza não é alimento: no lugar da tabela nutricional vai o aviso de segurança
     {
         "codigo": "7890000000097",
         "nome": "Detergente Líquido Ypê Neutro",
@@ -155,7 +145,6 @@ PRODUTOS = [
 ]
 
 
-# Palavras que a pessoa fala, mas que não são o produto ("onde fica O arroz?")
 PALAVRAS_IGNORADAS = {
     "onde", "fica", "ficam", "o", "a", "os", "as", "um", "uma", "de", "do", "da", "dos", "das",
     "tem", "quero", "procuro", "procurar", "comprar", "e", "eu", "me", "mostra", "preciso",
@@ -171,18 +160,14 @@ def simplificar(texto):
     return sem_pontuacao.lower().strip()
 
 
-# Apelidos: o jeito que a pessoa fala -> o nome que está no mercado.
-# Ex.: muita gente chama o lava-roupas de "sabão em pó" ou "sabão líquido".
-# Para ensinar um apelido novo, é só acrescentar uma linha aqui (sem acento e minúsculo).
 APELIDOS = {
     "sabao": "lava roupas",
-    "miojo": "macarrao instantaneo",  # "Miojo" é marca da Nissin, mas todo mundo chama assim
+    "miojo": "macarrao instantaneo",
 }
 
 
 def palavras_da_busca(texto):
-    """Separa o que a pessoa falou em palavras, tira as que não ajudam
-    ("onde fica O...") e troca os apelidos pelo nome do mercado."""
+    """Separa o que a pessoa falou em palavras, tira as que não ajudam"""
     palavras = []
     for palavra in simplificar(texto).split():
         if palavra in PALAVRAS_IGNORADAS:
@@ -200,19 +185,16 @@ def buscar_por_codigo(codigo):
 
 
 def palavra_aparece(palavra, texto):
-    """Confere se a palavra está no texto como palavra INTEIRA.
-    Antes bastava aparecer um pedaço: "agua" achava "mAGUAry" (o suco).
-    Aceita plural nos dois sentidos: "biscoitos" acha "biscoito" e "roupa" acha "roupas"."""
+    """Confere se a palavra está no texto como palavra INTEIRA."""
     for palavra_do_texto in texto.split():
         if palavra in (palavra_do_texto, palavra_do_texto + "s") or palavra + "s" == palavra_do_texto:
             return True
     return False
 
 
+# A busca do frontend/js/sem_internet.js repete esta regra: mudou aqui, mude lá também.
 def mais_parecidos(produtos, texto, ordem):
-    """Os produtos que mais combinam com o que a pessoa falou (no nome, na marca ou na categoria).
-    Quem acerta mais palavras ganha. Os que empatam vêm na "ordem" pedida (ex.: do mais barato).
-    O banco.py usa esta mesma função: assim a regra da busca fica escrita num lugar só."""
+    """Os produtos que mais combinam com o que a pessoa falou (no nome, na marca ou na categoria)."""
     palavras = palavras_da_busca(texto)
     encontrados = []
     for produto in produtos:

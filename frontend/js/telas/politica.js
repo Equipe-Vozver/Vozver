@@ -1,6 +1,4 @@
 // ===== Política de Privacidade =====
-// O texto está no index.html, em português e em inglês (o CSS mostra só o do idioma escolhido).
-// Aqui o app só fala o resumo ao abrir.
 
 registrarTela('politica', {
     aoAbrir() {

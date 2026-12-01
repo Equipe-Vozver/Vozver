@@ -1,17 +1,8 @@
 // ===== Busca sem internet (plano reserva do Demoday) =====
-// Normalmente quem procura os produtos é o servidor (backend/main.py).
-// Quando não tem internet, o api.js chama as funções deste arquivo.
-// Elas procuram no dados/produtos_offline.json, uma cópia dos produtos do banco
-// que o celular guardou (quem gera o arquivo é o backend/gerar_dados_offline.py).
-//
-// As regras são as MESMAS do backend/produtos_teste.py (mais_parecidos):
-// se mudar a regra da busca lá, mude aqui também.
-// As palavras ignoradas, os apelidos e as frases do caminho vêm prontos no arquivo,
-// então eles continuam escritos num lugar só (no Python).
 
+// As regras da busca são as MESMAS do backend/produtos_teste.py: mudou lá, mude aqui também.
 let dadosSemInternet = null;
 
-// Lê o arquivo uma vez só e guarda na memória
 async function carregarDadosSemInternet() {
     if (dadosSemInternet === null) {
         const resposta = await fetch('dados/produtos_offline.json');
@@ -23,22 +14,19 @@ async function carregarDadosSemInternet() {
     return dadosSemInternet;
 }
 
-// "Café!" vira "cafe": sem acento, sem pontuação e minúsculo (igual ao simplificar do Python)
 function simplificar(texto) {
     return String(texto)
         .normalize('NFD')
-        .replace(/\p{Mn}/gu, '')               // tira os acentos
-        .replace(/[^\p{L}\p{N}_\s]/gu, ' ')    // troca pontuação por espaço
+        .replace(/\p{Mn}/gu, '')
+        .replace(/[^\p{L}\p{N}_\s]/gu, ' ')
         .toLowerCase()
         .trim();
 }
 
-// Separa o texto em palavras (ignora espaços repetidos)
 function separarPalavras(texto) {
     return texto.split(/\s+/).filter((palavra) => palavra !== '');
 }
 
-// Tira as palavras que não ajudam ("onde fica O...") e troca os apelidos (sabão -> lava roupas)
 function palavrasDaBusca(texto, dados) {
     const palavras = [];
     for (const palavra of separarPalavras(simplificar(texto))) {
@@ -50,18 +38,15 @@ function palavrasDaBusca(texto, dados) {
     return palavras;
 }
 
-// A palavra aparece INTEIRA no texto? Aceita plural nos dois sentidos (roupa/roupas)
 function palavraAparece(palavra, texto) {
     return separarPalavras(texto).some((doTexto) =>
         palavra === doTexto || palavra === doTexto + 's' || palavra + 's' === doTexto);
 }
 
-// Do mais em conta para o mais caro: pelo preço do quilo (ou litro) ou, se não der, pelo preço
 function ordemDePreco(produto) {
     return produto.preco_por_quilo !== null ? produto.preco_por_quilo : produto.preco;
 }
 
-// Quem acerta mais palavras (no nome, na marca ou na categoria) ganha. Empate: o mais em conta.
 function maisParecidos(produtos, texto, dados) {
     const palavras = palavrasDaBusca(texto, dados);
     const encontrados = [];
@@ -79,9 +64,8 @@ function maisParecidos(produtos, texto, dados) {
         .sort((a, b) => ordemDePreco(a) - ordemDePreco(b));
 }
 
-// Põe no produto a frase de onde ele fica (igual ao com_onde_fica do corredores.py)
 function comOndeFica(produto, de, dados) {
-    const caminhosDaqui = dados.caminhos[de] || dados.caminhos[0];   // lugar desconhecido = entrada
+    const caminhosDaqui = dados.caminhos[de] || dados.caminhos[0];
     const secao = produto.secao ? `, ${produto.secao}` : '';
     return {
         ...produto,

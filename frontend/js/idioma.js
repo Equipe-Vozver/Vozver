@@ -1,16 +1,4 @@
 // ===== Idioma: português ou inglês (idioma.js) =====
-// O app foi escrito em português. Para o inglês, este arquivo tem um DICIONÁRIO:
-// a frase em português de um lado e a mesma frase em inglês do outro.
-//
-//   t('Ajustes')  -> 'Settings' (em inglês) ou 'Ajustes' (em português)
-//   t('Corredor {numero}', { numero: 2 })  -> 'Aisle 2'
-//      As partes entre chaves {} mudam a cada vez (número, nome do produto, preço...).
-//
-// Os textos fixos do index.html são trocados sozinhos pela função aplicarIdioma().
-// Os textos que o JavaScript escreve ou fala passam pela função t().
-// Os produtos vêm do banco em português: traduzirProduto() troca o nome, o peso,
-// a tabela nutricional e o caminho. Os INGREDIENTES ficam em português de propósito:
-// são o texto oficial da embalagem, que no Brasil é sempre em português.
 
 const EM_INGLES = {
     // ---------- Telas do começo ----------
@@ -149,10 +137,9 @@ const EM_INGLES = {
     'Comparar preços. Leia o código de barras de um produto primeiro.':
         'Compare prices. Read the barcode of a product first.',
     '{categoria}: do mais barato para o mais caro': '{categoria}: from the cheapest to the most expensive',
-    '{numero}º': '#{numero}',
     'você escolheu': 'your choice',
     'Este é o produto que você escolheu.': 'This is the product you chose.',
-    '{numero}º: {nome}, {marca}, {peso}, {preco}.': 'Number {numero}: {nome}, {marca}, {peso}, {preco}.',
+    '{ordem}: {nome}, {marca}, {peso}, {preco}.': '{ordem}: {nome}, {marca}, {peso}, {preco}.',
     'Comparar preços de {categoria}, do mais barato para o mais caro. {frases}':
         'Comparing prices of {categoria}, from the cheapest to the most expensive. {frases}',
 
@@ -232,7 +219,6 @@ const EM_INGLES = {
         'Store map. Aisle {numero}{secao} is painted {cor}, {posicao}.',
 
     // ---------- Preço falado ----------
-    // "real" e "reais" ficam iguais: é o nome do dinheiro do Brasil
     '{reais} {moeda} e {centavos} {unidade}': '{reais} {moeda} and {centavos} {unidade}',
     'centavo': 'cent',
     'centavos': 'cents',
@@ -248,12 +234,10 @@ const EM_INGLES = {
         'and we do not sell your data. The full text is on the screen.',
 
     // ---------- Dados dos produtos (vêm do banco em português) ----------
-    // Seções dos corredores
     'Bebidas': 'Drinks',
     'Matinais': 'Breakfast',
     'Mercearia': 'Groceries',
     'Limpeza': 'Cleaning',
-    // Categorias
     'Água': 'Water',
     'Suco': 'Juice',
     'Achocolatado': 'Chocolate drink',
@@ -267,7 +251,6 @@ const EM_INGLES = {
     'Detergente': 'Dish soap',
     'Amaciante': 'Fabric softener',
     'Lava-Roupas': 'Laundry detergent',
-    // Nomes dos produtos (sem a marca)
     'Água Mineral sem Gás': 'Still Mineral Water',
     'Suco 100% de Laranja': '100% Orange Juice',
     'Suco 100% de Uva': '100% Grape Juice',
@@ -292,9 +275,6 @@ const EM_INGLES = {
     'Lava-Roupas Biopower Tradicional': 'Biopower Traditional Laundry Detergent',
 };
 
-// (As frases compridas, partidas em duas linhas com "+", ficam entre [ ]:
-//  é assim que o JavaScript aceita uma chave montada com pedaços.)
-
 // ---------- t(): a tradução de uma frase ----------
 function emIngles() {
     return config.idioma === 'en';
@@ -308,15 +288,28 @@ function t(texto, valores = {}) {
     return frase;
 }
 
+// ---------- Posição na lista: 1º, 2º... ou 1st, 2nd... ----------
+function ordinal(numero) {
+    if (!emIngles()) {
+        return numero + 'º';
+    }
+    const ultimos2 = numero % 100;
+    const ultimo = numero % 10;
+    let fim = 'th';
+    if (ultimos2 < 11 || ultimos2 > 13) {
+        if (ultimo === 1) fim = 'st';
+        if (ultimo === 2) fim = 'nd';
+        if (ultimo === 3) fim = 'rd';
+    }
+    return numero + fim;
+}
+
 // ---------- Os textos fixos do index.html ----------
-// Na abertura do app, guardamos cada texto em português que tem tradução,
-// para poder trocar para o inglês e voltar para o português quando a pessoa quiser.
-const textosDaPagina = [];      // { no, original }
-const atributosDaPagina = [];   // { elemento, atributo, original }
+const textosDaPagina = [];
+const atributosDaPagina = [];
 const ATRIBUTOS = ['aria-label', 'placeholder', 'alt', 'data-explicacao'];
 
 function guardarTextosDaPagina() {
-    // Cada pedacinho de texto da página (TreeWalker = "andar" por todos eles)
     const andarilho = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (andarilho.nextNode()) {
         const no = andarilho.currentNode;
@@ -334,11 +327,10 @@ function guardarTextosDaPagina() {
     });
 }
 
-// Troca todos os textos fixos para o idioma escolhido (chamada pelo aplicarAjustes)
 function aplicarIdioma() {
     const ingles = emIngles();
-    document.documentElement.lang = ingles ? 'en' : 'pt-BR';   // o leitor de tela lê com a pronúncia certa
-    document.body.dataset.idioma = ingles ? 'en' : 'pt';      // o CSS mostra a Política no idioma certo
+    document.documentElement.lang = ingles ? 'en' : 'pt-BR';
+    document.body.dataset.idioma = ingles ? 'en' : 'pt';
 
     textosDaPagina.forEach(({ no, original }) => {
         const frase = original.trim();
@@ -350,10 +342,7 @@ function aplicarIdioma() {
 }
 
 // ---------- Produtos em inglês ----------
-// O banco manda as frases prontas em português. Em inglês, refazemos as que dá para refazer.
 
-// "370 gramas" -> "370 grams"; "1,8 litros" -> "1.8 liters"
-// A ordem importa: "miligramas" antes de "gramas", "gramas" antes de "grama"...
 const MEDIDAS = [
     ['miligramas', 'milligrams'], ['mililitros', 'milliliters'], ['gramas', 'grams'], ['grama', 'gram'],
     ['quilos', 'kilos'], ['quilo', 'kilo'], ['litros', 'liters'], ['litro', 'liter'],
@@ -361,14 +350,13 @@ const MEDIDAS = [
 ];
 
 function pesoEmIngles(peso) {
-    let traduzido = peso.replace(/(\d),(\d)/g, '$1.$2');   // vírgula do número vira ponto
+    let traduzido = peso.replace(/(\d),(\d)/g, '$1.$2');
     MEDIDAS.forEach(([portugues, ingles]) => {
-        traduzido = traduzido.split(portugues).join(ingles);   // troca TODAS as vezes que aparece
+        traduzido = traduzido.split(portugues).join(ingles);
     });
     return traduzido;
 }
 
-// A frase da tabela nutricional, parte por parte
 function nutricionalEmIngles(frase) {
     const trocas = [
         ['Não é alimento. Não ingerir. Mantenha longe de crianças.', 'Not food. Do not swallow. Keep away from children.'],
@@ -389,10 +377,9 @@ function nutricionalEmIngles(frase) {
     trocas.forEach(([portugues, ingles]) => {
         traduzida = traduzida.split(portugues).join(ingles);
     });
-    return pesoEmIngles(traduzida);   // as medidas: gramas, mililitros, miligramas...
+    return pesoEmIngles(traduzida);
 }
 
-// Como chegar (a mesma regra do backend/corredores.py, em inglês)
 const CAMINHO_DA_ENTRADA = {
     1: 'From the entrance, it is the first aisle on your left.',
     2: 'From the entrance, go straight ahead and enter the second aisle on the left.',
@@ -412,7 +399,7 @@ function comoChegarEmIngles(de, para) {
     let lado = LADO_INDO_PARA_O_FUNDO[para];
     if (para < de) {
         sentido = 'towards the entrance';
-        lado = lado === 'left' ? 'right' : 'left';   // andando para o outro lado, os lados se invertem
+        lado = lado === 'left' ? 'right' : 'left';
     }
     const noMeio = Math.abs(para - de) - 1;
     let contagem = `Aisle ${para} is the next one`;
@@ -424,8 +411,8 @@ function comoChegarEmIngles(de, para) {
     return `You are in aisle ${de}. Go back to the main aisle and walk ${sentido}. ${contagem}, on your ${lado}.`;
 }
 
-// Devolve uma cópia do produto em inglês. "de" = onde a pessoa estava quando buscou.
-// A categoria NÃO muda no produto: a balança usa ela para pedir a lista ao servidor.
+// A categoria fica em português (a balança usa ela para pedir a lista ao servidor).
+// Os ingredientes também: são o texto oficial da embalagem.
 function traduzirProduto(produto, de = 0) {
     if (!produto || !emIngles()) {
         return produto;
@@ -442,8 +429,6 @@ function traduzirProduto(produto, de = 0) {
 }
 
 // ---------- Busca em inglês ----------
-// O banco só conhece as palavras em português. Antes de buscar, trocamos as palavras
-// em inglês pelas em português ("salt" -> "sal"). As marcas (Toddy, Omo) são iguais.
 const PALAVRAS_DA_BUSCA = [
     ['chocolate powder', 'achocolatado'], ['chocolate drink', 'achocolatado'], ['chocolate', 'achocolatado'],
     ['instant noodles', 'macarrao instantaneo'], ['noodles', 'macarrao instantaneo'],
@@ -462,11 +447,10 @@ function buscaEmPortugues(texto) {
     if (!emIngles()) {
         return texto;
     }
-    // minúsculo e sem pontuação: "Where is the salt?" vira " where is the salt "
     let busca = ' ' + texto.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ') + ' ';
     PALAVRAS_DA_BUSCA.forEach(([ingles, portugues]) => {
         busca = busca.split(' ' + ingles + ' ').join(' ' + portugues + ' ');
-        busca = busca.split(' ' + ingles + 's ').join(' ' + portugues + ' ');   // plural: "juices"
+        busca = busca.split(' ' + ingles + 's ').join(' ' + portugues + ' ');
     });
     return busca.trim();
 }

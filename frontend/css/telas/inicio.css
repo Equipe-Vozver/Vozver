@@ -1,5 +1,4 @@
-/* ===== Telas do começo: Carregamento, Boas-vindas e Prepare seu vozver =====
-   Combina com js/telas/inicio.js. */    
+/* ===== Telas do começo: Carregamento, Boas-vindas e Prepare seu vozver ===== */
 
 /* ---------- 1. Carregamento ---------- */
 .tela-carregamento {
@@ -12,8 +11,6 @@
     width: 200px;
     animation: piscar 1.5s infinite;
 }
-
-/* O olho fecha rápido e abre de novo */
 @keyframes piscar {
     0%, 40% { transform: scaleY(1); }
     50% { transform: scaleY(0.08); }
@@ -72,9 +69,6 @@
     gap: 24px;
     padding: 32px 0 16px;
 }
-
-/* Os dois botões dividem todo o espaço que sobra embaixo do título (flex: 1).
-   Assim eles ficam bem grandes e fáceis de acertar, em qualquer tamanho de celular. */
 .botao-prepare {
     flex: 1 0 auto;
     min-height: 120px;
@@ -95,8 +89,6 @@
     background: var(--azul-forte);
     color: var(--branco);
 }
-
-/* Aviso da LGPD embaixo dos botões (aceite claro da Política de Privacidade) */
 .aviso-lgpd {
     margin: 0 8px 24px;
     padding: 14px 16px;
@@ -109,8 +101,6 @@
     font-size: calc(18px * var(--tamanho));
     line-height: 1.4;
 }
-
-/* Dentro da frase, o link não precisa do espaço extra que ele tem nos Ajustes */
 .aviso-lgpd .link {
     padding: 0;
     font-weight: 700;

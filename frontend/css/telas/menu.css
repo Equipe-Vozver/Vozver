@@ -1,5 +1,4 @@
 /* ===== Menu =====
-   Os 4 botões grandes e a pílula da confirmação em dois toques.
     */
 /* ---------- 4. Menu ---------- */
 .logo-menu {
@@ -21,8 +20,6 @@
     justify-content: center;
     gap: 4px;
 }
-
-/* Botão tocado uma vez: fundo mais forte e borda grossa */
 .cartao-menu.escolhido {
     background: var(--cartao-escolhido);
     border-width: 5px;

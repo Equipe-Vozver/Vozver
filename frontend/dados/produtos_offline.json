@@ -13,7 +13,7 @@
    "corredor": 1,
    "secao": "Bebidas",
    "ingredientes": "Água mineral fluoretada. Sódio: 35,66 miligramas por litro.",
-   "nutricional": "Este produto não tem tabela nutricional cadastrada."
+   "nutricional": "Este produto não tem tabela nutricional."
   },
   {
    "codigo": "7896843200157",
@@ -27,7 +27,7 @@
    "corredor": 1,
    "secao": "Bebidas",
    "ingredientes": "Água mineral natural.",
-   "nutricional": "Este produto não tem tabela nutricional cadastrada."
+   "nutricional": "Este produto não tem tabela nutricional."
   },
   {
    "codigo": "7896089500202",
@@ -41,7 +41,7 @@
    "corredor": 1,
    "secao": "Bebidas",
    "ingredientes": "Água mineral natural.",
-   "nutricional": "Este produto não tem tabela nutricional cadastrada."
+   "nutricional": "Este produto não tem tabela nutricional."
   },
   {
    "codigo": "7894900610017",

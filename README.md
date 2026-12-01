@@ -1,11 +1,13 @@
 # vozver (PWA)
 
-App web de acessibilidade para pessoas com **baixa visão** fazerem compras no mercado: o celular fala o que está na tela, lê o código de barras dos produtos e diz em qual corredor cada um fica. *Ouça, Encontre, Escolha.*
+App web de acessibilidade para pessoas com **baixa visão** fazerem compras no mercado: o celular fala o que está na tela, reconhece a embalagem pela câmera, lê o código de barras dos produtos e diz em qual corredor cada um fica. *Ouça, Encontre, Escolha.*
 
 - **No ar:** <https://vozver.onrender.com> (cada merge na `main` atualiza o site sozinho)
 - **Funciona sem internet:** depois de aberto uma vez com internet, o app usa a cópia guardada no celular.
+- **Dois idiomas:** português e inglês (botão Idioma nos Ajustes).
 
 Feito com **HTML, CSS e JavaScript** (o site) e **Python + FastAPI** (o servidor e a API).
+O reconhecimento de produtos usa um modelo treinado no **Teachable Machine** (Google), que roda dentro do celular com o **TensorFlow.js**.
 Funciona no navegador do celular e pode ser **instalado como app** (PWA).
 
 ## Como rodar
@@ -39,7 +41,8 @@ PWA VozVer/
 │   ├── index.html            # TODAS as telas; cada <section class="tela"> é uma tela
 │   ├── css/                  # base.css (cores, fontes, temas) + telas/ (um arquivo por tela)
 │   ├── js/
-│   │   ├── config_e_voz.js   # escolhas salvas (tema, fonte, voz) e a função falar()
+│   │   ├── config_e_voz.js   # escolhas salvas (tema, fonte, voz, idioma) e a função falar()
+│   │   ├── idioma.js         # português e inglês: o dicionário e a função t()
 │   │   ├── navegacao.js      # troca de telas e o botão VOLTAR
 │   │   ├── api.js            # conversa com o servidor Python (fetch); sem resposta, usa a cópia
 │   │   ├── sem_internet.js   # a mesma busca do Python, em JavaScript, para usar sem internet
@@ -50,8 +53,10 @@ PWA VozVer/
 │   │   └── produtos_offline.json  # cópia dos produtos para usar sem internet
 │   ├── manifest.json         # nome, ícone e cores para instalar como app
 │   ├── sw.js                 # service worker: guarda os arquivos no celular
+│   ├── modelo/               # o modelo do Reconhecer produto (Teachable Machine): model.json, weights.bin, metadata.json
 │   ├── img/, fontes/         # imagens e fontes (funcionam sem internet)
-│   └── vendor/               # leitor de código de barras (ZXing) para quem não usa o Chrome do Android
+│   └── vendor/               # bibliotecas guardadas no projeto: leitor de código de barras (ZXing),
+│                             # TensorFlow.js e Teachable Machine (funcionam sem internet)
 ├── backend/                  # o servidor em Python
 │   ├── main.py               # FastAPI: rotas da API + entrega o site
 │   ├── banco.py              # produtos vindos do MySQL (quando existe o .env)
@@ -68,14 +73,23 @@ PWA VozVer/
 1. **Carregamento**: logo piscando
 2. **Boas-vindas**: "Olá". O primeiro toque libera a voz (regra do navegador)
 3. **Prepare seu vozver**: só na primeira vez
-4. **Menu**: 3 botões com confirmação em dois toques
-5. **Ajustes**: tema claro/escuro, **Fonte** e **Voz**
-6. **Ler código de barras**: câmera + cartão do produto (ouvir detalhes, comparar, ler outro)
-7. **Comparar preços**: mesma categoria, do mais barato para o mais caro
-8. **Buscar por voz**: ditado ou texto
-9. **Resultado da busca**: fala o corredor e como chegar
-10. **Mapa da loja**: o corredor do produto fica pintado
-11. **Política de Privacidade**: também aceita na tela Prepare (LGPD)
+4. **Menu**: 4 botões com confirmação em dois toques
+5. **Ajustes**: tema claro/escuro, **Fonte**, **Voz** e **Idioma** (português ou inglês)
+6. **Reconhecer produto**: mostre a frente da embalagem e o app diz qual produto parece ser (16 produtos da banca)
+7. **Ler código de barras**: câmera + cartão do produto (ouvir detalhes, comparar, ler outro)
+8. **Comparar preços**: mesma categoria, do mais barato para o mais caro
+9. **Buscar por voz**: ditado ou texto
+10. **Resultado da busca**: fala o corredor e como chegar
+11. **Mapa da loja**: o corredor do produto fica pintado
+12. **Política de Privacidade**: em português e inglês; também aceita na tela Prepare (LGPD)
+
+## Reconhecer produto (como funciona)
+
+- O modelo foi treinado no [Teachable Machine](https://teachablemachine.withgoogle.com/) com fotos da frente de cada embalagem.
+- Cada classe se chama **código de barras + nome** (ex.: `7891000412855 Nescau`). As classes `NADA` e `OUTRO` querem dizer "não é um produto da banca".
+- O app só aceita o palpite com **98% de certeza em 4 olhadas seguidas** (meio segundo cada), para não confundir.
+- Tudo roda **dentro do celular**: a imagem não é enviada nem guardada (LGPD).
+- **Para adicionar produtos:** abra o projeto `.tm` no Teachable Machine, crie a classe com o código certo, treine, exporte em "TensorFlow.js" e troque os 3 arquivos da pasta `frontend/modelo/`. Nenhuma linha de código muda.
 
 ## API
 
@@ -91,6 +105,7 @@ Parâmetros, exemplos de resposta, erros e segurança: [docs/API.md](docs/API.md
 
 | Documento | O que explica |
 |---|---|
+| [docs/GUIA-COMPLETO.md](docs/GUIA-COMPLETO.md) | **o guia para estudar**: cada arquivo explicado, os caminhos do toque até a fala, segurança, LGPD e perguntas com respostas |
 | [docs/BANCO.md](docs/BANCO.md) | o banco: diagrama, cada tabela e campo, regras, a view e de onde vêm os dados |
 | [docs/API.md](docs/API.md) | cada rota da API, respostas, erros, segurança e o modo sem internet |
 | [docs/ESCALA.md](docs/ESCALA.md) | como o vozver cresce: vários mercados, desempenho, segurança e manutenção |
