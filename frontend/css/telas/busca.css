@@ -1,6 +1,4 @@
-/* ===== Buscar por voz =====
-   O botão do microfone e o campo de busca. A lista de resultados está no base.css.
-   Combina com js/telas/busca.js. */
+/* ===== Buscar por voz ===== */
 
 /* ---------- 10. Buscar por voz ---------- */
 .botao-microfone {
@@ -15,8 +13,6 @@
     justify-content: center;
     gap: 8px;
 }
-
-/* Enquanto escuta: fundo forte e o microfone "respira" */
 .botao-microfone.ouvindo {
     background: var(--cartao-escolhido);
     border-width: 5px;
@@ -29,8 +25,6 @@
 .texto-microfone {
     font-size: calc(22px * var(--tamanho));
 }
-
-/* "Onde você está agora?": o seletor do corredor */
 
 .linha-onde-estou {
     display: flex;
@@ -52,8 +46,6 @@
     font-weight: 700;
     font-size: calc(22px * var(--tamanho));
 }
-
-/* "Exemplos: Toddy, sal, detergente, sabão" */
 .exemplos-busca {
     margin: 0;
     text-align: center;

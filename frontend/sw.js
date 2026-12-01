@@ -1,18 +1,9 @@
 // ===== Service worker do vozver =====
-// Ele fica "entre" o site e a internet e guarda uma cópia dos arquivos no celular.
-// Assim o app abre mais rápido e, sem internet, continua funcionando (Demoday!).
-//
-// 1) Na instalação (primeira vez que abre com internet) ele já guarda TODOS os arquivos
-//    da lista abaixo, até das telas que a pessoa ainda não abriu.
-// 2) Depois, tenta a internet primeiro (para pegar a versão nova do site).
-//    Se a internet não responder em 3 segundos, usa a cópia guardada.
-// 3) Os pedidos da API (/api/...) ele deixa passar: quem cuida deles é o js/api.js,
-//    que usa a cópia dos produtos (dados/produtos_offline.json) quando não tem internet.
 
-// Mudou a lista ou quer forçar uma cópia nova? Troque o número da versão.
-const NOME_DA_CAIXA = 'vozver-v5';
+// Mudou algum arquivo do site? Troque o número da versão para os celulares baixarem tudo de novo.
+const NOME_DA_CAIXA = 'vozver-v6';
 
-// TODOS os arquivos do site. Criou um arquivo novo na pasta frontend? Coloque aqui também.
+// Criou um arquivo novo no frontend? Coloque nesta lista também.
 const ARQUIVOS = [
     './',
     'index.html',
@@ -61,7 +52,6 @@ const ARQUIVOS = [
     'dados/produtos_offline.json',
 ];
 
-// Instalação: guarda tudo de uma vez ("reload" = pega do servidor, não do cache velho do navegador)
 self.addEventListener('install', (evento) => {
     evento.waitUntil(
         caches.open(NOME_DA_CAIXA)
@@ -70,7 +60,6 @@ self.addEventListener('install', (evento) => {
     );
 });
 
-// Ativação: apaga as caixas de versões antigas (ex.: vozver-v1)
 self.addEventListener('activate', (evento) => {
     evento.waitUntil(
         caches.keys()
@@ -81,7 +70,6 @@ self.addEventListener('activate', (evento) => {
     );
 });
 
-// Espera a "promessa" no máximo "ms" milissegundos; passou disso, desiste
 function comTempoLimite(promessa, ms) {
     return new Promise((cumprir, falhar) => {
         const relogio = setTimeout(() => falhar(new Error('A internet demorou demais')), ms);
@@ -95,15 +83,12 @@ function comTempoLimite(promessa, ms) {
 self.addEventListener('fetch', (evento) => {
     const pedido = evento.request;
     const endereco = new URL(pedido.url);
-    // Só cuida de pedidos GET do próprio site, e deixa a API com o js/api.js
     if (pedido.method !== 'GET' || endereco.origin !== self.location.origin ||
         endereco.pathname.startsWith('/api/')) {
         return;
     }
 
-    // "no-cache": pergunta ao servidor se tem versão nova, em vez de usar a cópia velha do navegador
     const daInternet = fetch(pedido, { cache: 'no-cache' }).then((resposta) => {
-        // Guarda uma cópia da resposta para usar quando estiver sem internet
         if (resposta.ok) {
             const copia = resposta.clone();
             caches.open(NOME_DA_CAIXA).then((caixa) => caixa.put(pedido, copia));
@@ -113,11 +98,8 @@ self.addEventListener('fetch', (evento) => {
 
     evento.respondWith(
         comTempoLimite(daInternet, 3000)
-            // Sem internet ou demorou: usa a cópia guardada
             .catch(() => caches.match(pedido))
-            // Não tinha cópia? Então espera a internet mesmo
             .then((resposta) => resposta || daInternet)
-            // Nada deu certo: mostra a página inicial guardada
             .catch(() => caches.match('./'))
     );
 });

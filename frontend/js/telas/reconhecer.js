@@ -1,17 +1,12 @@
 // ===== Reconhecer produto =====
-// A pessoa mostra a FRENTE da embalagem e o app diz com qual produto ela parece.
-// Quem reconhece é o modelo treinado no Teachable Machine (pasta modelo/), que roda
-// dentro do celular com o TensorFlow.js (pasta vendor/): funciona sem internet.
-// Cada classe do modelo se chama "código de barras + nome" (ex.: "7891000412855 Nescau").
-// NADA e OUTRO não começam com número: querem dizer "não é um produto".
 
 const videoReconhecer = document.getElementById('video-reconhecer');
 const cartaoReconhecido = document.getElementById('cartao-reconhecido');
 
-let modelo = null;            // o "cérebro" treinado (carrega uma vez só)
-let cameraReconhecer = null;  // a imagem ao vivo da câmera
-let ultimoPalpite = '';       // o produto da última olhada
-let vezesIguais = 0;          // quantas olhadas seguidas deram o mesmo produto
+let modelo = null;
+let cameraReconhecer = null;
+let ultimoPalpite = '';
+let vezesIguais = 0;
 
 async function ligarReconhecimento() {
     try {
@@ -19,7 +14,7 @@ async function ligarReconhecimento() {
             modelo = await tmImage.load('modelo/model.json', 'modelo/metadata.json');
         }
         cameraReconhecer = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        if (telaAtual !== 'reconhecer') {   // saiu da tela enquanto carregava
+        if (telaAtual !== 'reconhecer') {
             desligarReconhecimento();
             return;
         }
@@ -38,15 +33,14 @@ function desligarReconhecimento() {
     }
 }
 
-// A cada meio segundo o modelo dá uma nota (de 0 a 1) para cada classe
 async function olharACamera() {
     if (!cameraReconhecer || !cartaoReconhecido.hidden) {
-        return;   // câmera desligada ou já reconheceu
+        return;
     }
     const notas = await modelo.predict(videoReconhecer);
     const melhor = notas.reduce((a, b) => (b.probability > a.probability ? b : a));
 
-    // Só conta se for produto (começa com número) e tiver 98% de certeza
+    // Só conta se for produto (a classe começa com o código de barras) e tiver 98% de certeza
     if (/^\d/.test(melhor.className) && melhor.probability >= 0.98) {
         vezesIguais = melhor.className === ultimoPalpite ? vezesIguais + 1 : 1;
         ultimoPalpite = melhor.className;
@@ -54,7 +48,7 @@ async function olharACamera() {
         vezesIguais = 0;
     }
 
-    // 4 olhadas seguidas com o mesmo produto: aí sim mostra ("7891000412855 Nescau" -> "7891000412855")
+    // 4 olhadas seguidas com o mesmo produto: aí sim mostra
     if (vezesIguais === 4) {
         mostrarReconhecido(melhor.className.split(' ')[0]);
     } else {
@@ -63,7 +57,7 @@ async function olharACamera() {
 }
 
 async function mostrarReconhecido(codigo) {
-    const produto = await buscarProdutoPorCodigo(codigo);   // a mesma busca do leitor de código
+    const produto = await buscarProdutoPorCodigo(codigo);
     if (!produto) {
         falar(t('Não achei esse produto. Use o leitor de código de barras.'));
         return;
@@ -83,7 +77,6 @@ async function mostrarReconhecido(codigo) {
             { nome: produto.nome, marca: produto.marca, preco: precoFalado(produto.preco) }));
 }
 
-// Os 2 botões do cartão
 cartaoReconhecido.addEventListener('click', (evento) => {
     const acao = evento.target.dataset.acao;
     if (acao === 'codigo') {
@@ -105,6 +98,6 @@ registrarTela('reconhecer', {
         ligarReconhecimento();
     },
     aoSair() {
-        desligarReconhecimento();   // a câmera não fica ligada em outras telas
+        desligarReconhecimento();
     },
 });

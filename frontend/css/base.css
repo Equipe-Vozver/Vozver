@@ -1,11 +1,4 @@
-/* ===== Base do visual do vozver =====
-   O que TODAS as telas usam: fontes, cores dos temas, regras gerais,
-   o botão VOLTAR e as listas de produtos (Comparar e Buscar usam a mesma lista).
-   As cores ficam em VARIÁVEIS (--fundo, --texto...). Para o tema escuro,
-   só trocamos o valor das variáveis: o resto do CSS continua igual.
-   O tamanho das letras usa calc(20px * var(--tamanho)): a tela Fonte muda o --tamanho.
-   As cores e medidas vêm do Figma do grupo (Interface-VozVer).
-   Este arquivo é carregado PRIMEIRO; os arquivos de css/telas/ vêm depois. */
+/* ===== Base do visual do vozver ===== */
 
 /* ---------- Fontes (arquivos na pasta fontes/, funcionam sem internet) ---------- */
 @font-face { font-family: 'Poppins'; font-weight: 500; src: url('../fontes/Poppins_500Medium.ttf'); font-display: swap; }
@@ -16,50 +9,33 @@
 
 /* ---------- Cores ---------- */
 :root {
-    --tamanho: 1;                 /* multiplica o tamanho das letras (tela Fonte) */
-    --azul-forte: #246bce;        /* botão "Começar agora" */
+    --tamanho: 1;
+    --azul-forte: #246bce;
     --branco: #ffffff;
     --preto: #000000;
-    --fundo-carregamento: linear-gradient(180deg, #000a30 0%, #07154e 55%, #1a3484 100%);   /* o azul da logo */
+    --fundo-carregamento: linear-gradient(180deg, #000a30 0%, #07154e 55%, #1a3484 100%);
 }
 
-/* =========================================
-   TEMA CLARO: fundo branco e azul da marca
-   ========================================= */
+/* ---------- TEMA CLARO: fundo branco e azul da marca ---------- */
 
 body[data-tema="claro"] {
-    /* Fundo */
     --fundo: #ffffff;
     --fundo-tela: var(--fundo);
-
-    /* Texto */
     --texto: #000930;
-
-    /* Cartões */
     --cartao: #ffffff;
     --borda-cartao: #193483;
-    --cartao-escolhido: #051549;   /* azul-escuro: nada de fundo claro ao clicar */
-
-    /* Botões */
+    --cartao-escolhido: #051549;
     --botao: #051549;
     --sobre-botao: #ffffff;
     --gradiente-botao: linear-gradient(180deg, #000930 0%, #051549 50%, #193483 100%);
-
-    /* Barras e controles */
     --preenchido: #193483;
     --trilho: #d9e1f4;
     --borda-trilho: #051549;
-
-    /* Sombra */
     --sombra: rgba(0, 9, 48, 0.15);
 }
 
 
-/* =========================================
-   BOTÕES COM DEGRADÊ
-   O degradê vale em TODOS os estados do botão
-   (normal, passando o mouse, clicando e escolhido)
-   ========================================= */
+/* ---------- BOTÕES COM DEGRADÊ ---------- */
 
 body[data-tema="claro"] button {
     background: var(--gradiente-botao) !important;
@@ -72,25 +48,17 @@ body[data-tema="claro"] button {
         filter 0.2s ease,
         transform 0.2s ease;
 }
-
-/* Ícones dentro dos botões: sempre brancos */
 body[data-tema="claro"] button svg,
 body[data-tema="claro"] button i {
     color: var(--sobre-botao) !important;
     fill: currentColor;
 }
-
-/* Passar o mouse: fica um pouco mais claro */
 body[data-tema="claro"] button:hover {
     filter: brightness(1.2);
 }
 
 
-/* =========================================
-   BORDA BRANCA
-   Aparece ao CLICAR e no botão ESCOLHIDO
-   (1º toque, esperando confirmação)
-   ========================================= */
+/* ---------- BORDA BRANCA ---------- */
 
 body[data-tema="claro"] button:active,
 body[data-tema="claro"] button[aria-pressed="true"],
@@ -98,28 +66,20 @@ body[data-tema="claro"] button[aria-selected="true"],
 body[data-tema="claro"] button.escolhido,
 body[data-tema="claro"] button.selecionado,
 body[data-tema="claro"] button.ativo {
-    outline: 4px solid #ffffff;   /* a borda branca */
-    outline-offset: -10px;        /* negativo = desenhada DENTRO do botão */
+    outline: 4px solid #ffffff;
+    outline-offset: -10px;
 }
-
-/* Ao clicar: "afunda" um pouco */
 body[data-tema="claro"] button:active {
     transform: scale(0.97);
 }
 
 
-/* =========================================
-   TECLADO E BOTÃO DESATIVADO
-   ========================================= */
-
-/* Contorno de foco ao navegar com a tecla Tab */
+/* ---------- TECLADO E BOTÃO DESATIVADO ---------- */
 body[data-tema="claro"] button:focus-visible {
     outline: 4px solid #ffffff;
     outline-offset: -10px;
     box-shadow: 0 0 0 3px var(--preenchido);
 }
-
-/* Botão desativado: sem degradê, para ficar claro que não dá para clicar */
 body[data-tema="claro"] button:disabled {
     background: var(--trilho) !important;
     color: var(--texto) !important;
@@ -128,9 +88,7 @@ body[data-tema="claro"] button:disabled {
 }
 
 
-/* =========================================
-   MENOS ANIMAÇÃO (preferência do sistema)
-   ========================================= */
+/* ---------- MENOS ANIMAÇÃO (preferência do sistema) ---------- */
 
 @media (prefers-reduced-motion: reduce) {
     body[data-tema="claro"] button {
@@ -141,8 +99,6 @@ body[data-tema="claro"] button:disabled {
         transform: none;
     }
 }
-
-/* Tema escuro: o mesmo azul em degradê da logo */
 body[data-tema="escuro"] {
     --fundo: #000a30;
     --fundo-tela: linear-gradient(180deg, #000a30 0%, #07154e 55%, #1a3484 100%);
@@ -165,16 +121,16 @@ body[data-tema="escuro"] {
 html, body {
     margin: 0;
     height: 100%;
-    touch-action: manipulation;   /* sem zoom de dois toques (evita zoom sem querer); a pinça continua */
+    touch-action: manipulation;
 }
 
 body {
     background: var(--fundo-tela);
-    background-attachment: fixed;   /* o degradê fica parado e cobre a tela toda */
+    background-attachment: fixed;
     color: var(--texto);
     font-family: 'Poppins', sans-serif;
     font-weight: 700;
-    -webkit-tap-highlight-color: transparent;   /* tira o "flash" azul do toque no Android */
+    -webkit-tap-highlight-color: transparent;
 }
 
 button {
@@ -183,14 +139,10 @@ button {
     cursor: pointer;
     border: none;
 }
-
-/* Contorno bem visível para quem navega pelo teclado */
 :focus-visible {
     outline: 4px solid var(--azul-forte);
     outline-offset: 3px;
 }
-
-/* Texto só para o leitor de tela: existe, mas não aparece */
 .so-leitor {
     position: absolute;
     width: 1px;
@@ -199,16 +151,12 @@ button {
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
-
-/* Textos com duas versões (a Política de Privacidade): mostra só a do idioma escolhido.
-   O js/idioma.js coloca data-idioma="pt" ou "en" no <body>. */
 body[data-idioma="en"] .so-pt,
 body:not([data-idioma="en"]) .so-en {
     display: none;
 }
 
 /* ---------- Telas ---------- */
-/* Todas as telas ficam escondidas; o JS coloca a classe "ativa" na tela da vez */
 .tela {
     display: none;
     flex-direction: column;
@@ -218,13 +166,11 @@ body:not([data-idioma="en"]) .so-en {
 .tela.ativa {
     display: flex;
 }
-
-/* Área do meio da tela: rola se não couber, e o VOLTAR fica sempre embaixo */
 .conteudo {
     flex: 1;
     overflow-y: auto;
-    scrollbar-width: thin;                               /* barra de rolagem fina */
-    scrollbar-color: var(--borda-cartao) transparent;    /* na cor do tema, sem o fundo branco */
+    scrollbar-width: thin;
+    scrollbar-color: var(--borda-cartao) transparent;
     width: 100%;
     max-width: 400px;
     margin: 0 auto;
@@ -235,7 +181,7 @@ body:not([data-idioma="en"]) .so-en {
 }
 
 .conteudo.espalhado {
-    justify-content: space-evenly;   /* título, exemplo e barra espalhados na altura */
+    justify-content: space-evenly;
     padding: 0 35px;
 }
 
@@ -266,18 +212,14 @@ body:not([data-idioma="en"]) .so-en {
     margin: 24px 28px;
     border-radius: 20px;
     font-size: calc(32px * var(--tamanho));
-    box-shadow: inset 0 4px 4px rgba(195, 195, 195, 0.55);   /* brilho em cima, igual ao Figma */
+    box-shadow: inset 0 4px 4px rgba(195, 195, 195, 0.55);
 }
-
-/* Botão pequeno (Buscar, Ligar câmera, botões do cartão) */
 .botao-pequeno {
     min-height: 56px;
     padding: 6px 16px;
     border-radius: 16px;
     font-size: calc(22px * var(--tamanho));
 }
-
-/* O que os dois botões têm igual: as cores, o negrito e o "afundar" no toque */
 .botao-voltar,
 .botao-pequeno {
     background: var(--botao);
@@ -324,14 +266,12 @@ body:not([data-idioma="en"]) .so-en {
 
 .item-textos {
     flex: 1;
-    min-width: 0;                 /* deixa o texto quebrar a linha em vez de empurrar a caixa */
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    overflow-wrap: break-word;    /* palavra comprida (Lava-Roupas) quebra dentro do quadro */
+    overflow-wrap: break-word;
 }
-
-/* A marca vem primeiro e em negrito: é o que diferencia dois produtos com o mesmo nome */
 .item-marca {
     font-weight: 800;
     font-size: calc(20px * var(--tamanho));
@@ -345,8 +285,6 @@ body:not([data-idioma="en"]) .so-en {
     font-weight: 500;
     font-size: calc(14px * var(--tamanho));
 }
-
-/* O preço fica embaixo do nome (e não na direita), para nunca sair do quadro */
 .item-preco {
     font-weight: 800;
     font-size: calc(24px * var(--tamanho));
