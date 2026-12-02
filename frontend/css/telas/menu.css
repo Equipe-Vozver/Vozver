@@ -9,6 +9,7 @@
 
 .cartao-menu {
     min-height: 130px;
+    flex: 1;
     padding: 12px;
     border-radius: 35px;
     border: 2px solid var(--borda-cartao);
