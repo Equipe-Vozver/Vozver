@@ -1,7 +1,7 @@
 // ===== Service worker do vozver =====
 
 // Mudou algum arquivo do site? Troque o número da versão para os celulares baixarem tudo de novo.
-const NOME_DA_CAIXA = 'vozver-v7';
+const NOME_DA_CAIXA = 'vozver-v8';
 
 // Criou um arquivo novo no frontend? Coloque nesta lista também.
 const ARQUIVOS = [
@@ -45,6 +45,7 @@ const ARQUIVOS = [
     'fontes/Poppins_700Bold.ttf',
     'fontes/Poppins_800ExtraBold.ttf',
     'img/balanca.png',
+    'img/favicon.png',
     'img/icone-192.png',
     'img/icone-512.png',
     'img/logo-claro.png',
