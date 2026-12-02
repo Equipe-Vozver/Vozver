@@ -29,6 +29,13 @@
     background: var(--fundo);
 }
 
+/* Tema claro já escolhido: fundo branco (o !important vence o degradê dos botões do base.css) */
+body.ola-claro .tela-toda-botao {
+    background: var(--fundo) !important;
+    color: var(--texto) !important;
+    box-shadow: none;
+}
+
 .ola {
     margin: 0;
     font-size: calc(48px * var(--tamanho));

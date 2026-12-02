@@ -1,7 +1,7 @@
 // ===== Service worker do vozver =====
 
 // Mudou algum arquivo do site? Troque o número da versão para os celulares baixarem tudo de novo.
-const NOME_DA_CAIXA = 'vozver-v8';
+const NOME_DA_CAIXA = 'vozver-v9';
 
 // Criou um arquivo novo no frontend? Coloque nesta lista também.
 const ARQUIVOS = [

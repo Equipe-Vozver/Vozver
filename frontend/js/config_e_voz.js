@@ -46,6 +46,12 @@ function aplicarAjustes() {
         imagem.src = logo;
     });
 
+    // Quem já usou o app e escolheu o tema claro vê a tela de Olá branca, com o logo azul.
+    // Na 1ª vez ela continua azul-escura, porque a pessoa ainda não escolheu o tema.
+    const olaClaro = config.jaConfigurou && config.tema === 'claro';
+    document.body.classList.toggle('ola-claro', olaClaro);
+    document.querySelector('.logo-boas-vindas').src = olaClaro ? 'img/logo-claro.png' : 'img/logo-escuro.png';
+
     const corDaBarra = config.tema === 'escuro' ? '#000a30' : '#0e1d3d';
     document.querySelector('meta[name="theme-color"]').content = corDaBarra;
 
